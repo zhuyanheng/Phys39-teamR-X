@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>F1 五问主线：从硬件链到 k 与 h</title>
+<style>
+@page { size: A4; margin: 13mm 12mm 15mm 12mm; }
+* { box-sizing: border-box; }
+body { font-family: "PingFang SC","Hiragino Sans GB","Arial Unicode MS",sans-serif;
+       font-size: 9.4pt; line-height: 1.52; color: #1a1a1a; margin: 0; }
+h1 { font-size: 15.5pt; margin: 13pt 0 5pt; color: #0f3d5c; letter-spacing: .2pt;
+     page-break-after: avoid; }
+h2 { font-size: 12pt; margin: 13pt 0 4pt; padding-bottom: 2pt;
+     border-bottom: 1.1pt solid #0f3d5c; color: #0f3d5c; page-break-after: avoid; }
+h3 { font-size: 10.2pt; margin: 9pt 0 3pt; color: #14506e; page-break-after: avoid; }
+p { margin: 3pt 0; }
+ul, ol { margin: 3pt 0 3pt 16pt; padding: 0; }
+li { margin: 1.4pt 0; }
+.cover { height: 266mm; display: flex; flex-direction: column; justify-content: center;
+         border-top: 6pt solid #0f3d5c; border-bottom: 6pt solid #0f3d5c;
+         padding: 14mm 5mm; page-break-after: always; }
+.cover h1 { font-size: 24pt; line-height: 1.26; letter-spacing: .5pt; }
+.cover .sub { font-size: 12.2pt; color: #14506e; margin-top: 5mm; line-height: 1.5; }
+.cover .meta { margin-top: 13mm; font-size: 9.4pt; color: #444; line-height: 1.85; }
+.tag { display: inline-block; background: #0f3d5c; color: #fff; font-size: 7.6pt;
+       padding: .6pt 4pt; border-radius: 2pt; letter-spacing: .3pt; }
+.pb { page-break-before: always; }
+.sym { color: #b03a2e; font-weight: 700; font-style: italic;
+       font-family: "Times New Roman","Songti SC",serif; }
+code, .mono { font-family: Menlo,"SF Mono",Consolas,monospace; font-size: 8.2pt;
+       background: #f2f4f6; padding: 0 1.5pt; border-radius: 2pt; }
+.f { font-family: Menlo,"SF Mono",Consolas,monospace; font-size: 8.8pt;
+     background: #f7f9fb; border-left: 3pt solid #0f3d5c; padding: 5pt 8pt;
+     margin: 5pt 0; white-space: pre-wrap; line-height: 1.55;
+     page-break-inside: avoid; }
+.eq { font-family: "Times New Roman","Songti SC",serif; font-size: 11.2pt;
+      text-align: center; margin: 6pt 0; line-height: 1.45;
+      page-break-inside: avoid; }
+.eq.small { font-size: 10pt; }
+.n { background: #eef6f1; border-left: 3pt solid #2e7d4f; padding: 5pt 8pt;
+     margin: 6pt 0; font-size: 9.3pt; page-break-inside: avoid; }
+.w { background: #fdf1ef; border-left: 3pt solid #b03a2e; padding: 5pt 8pt;
+     margin: 6pt 0; font-size: 9.3pt; page-break-inside: avoid; }
+.k { background: #f0f4fa; border: 1.1pt solid #2c5f9e; padding: 6pt 9pt;
+     margin: 7pt 0; font-size: 9.5pt; page-break-inside: avoid; }
+.k .kh { font-weight: 700; color: #20456f; letter-spacing: .2pt; }
+.step { display: flex; gap: 7pt; margin: 6pt 0; page-break-inside: avoid; }
+.step .no { flex: 0 0 16pt; height: 16pt; border-radius: 8pt; background: #0f3d5c;
+            color: #fff; font-size: 8.6pt; font-weight: 700; text-align: center;
+            line-height: 16pt; }
+.step .bd { flex: 1; }
+.say { background: #f7f4ec; border-left: 3pt solid #a8761c; padding: 5pt 8pt;
+       margin: 6pt 0; font-size: 9.3pt; page-break-inside: avoid; }
+.say b { color: #7a5410; }
+.en { font-size: 8.5pt; color: #4a4a4a; font-style: italic; margin-top: 2pt; }
+table { border-collapse: collapse; width: 100%; margin: 5pt 0 8pt; font-size: 8.4pt; }
+th { background: #0f3d5c; color: #fff; text-align: left; padding: 3pt 4pt;
+     font-weight: 600; font-size: 8.3pt; }
+td { border-bottom: .6pt solid #cfd8de; padding: 2.7pt 4pt; vertical-align: top;
+     overflow-wrap: anywhere; }
+tr:nth-child(even) td { background: #f7f9fa; }
+tr { page-break-inside: avoid; }
+table.keep { page-break-inside: avoid; }
+.num { text-align: right; font-family: Menlo,monospace; font-size: 8.1pt;
+       white-space: nowrap; }
+figure { margin: 8pt 0 10pt; page-break-inside: avoid; }
+figure img { width: 100%; border: .6pt solid #dbe3e8; border-radius: 2pt; }
+figure.half img { width: 74%; display: block; margin: 0 auto; }
+figcaption { font-size: 8.5pt; color: #333; margin-top: 3pt; line-height: 1.45; }
+figcaption b { color: #0f3d5c; }
+.small { font-size: 8.2pt; color: #5a6b78; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div><span class="tag">Phys 39 / 169 · Module 8 · F1 final presentation</span></div>
+  <h1>F1 五问主线<br>从硬件链到 k 与 h</h1>
+  <div class="sub">
+    ① 六件硬件如何造出<b>可测</b>的热边界条件<br>
+    ② 能量守恒 + Fourier → 棒模型<br>
+    ③ T1–T5 如何给出振幅斜率 <b>q</b> 与相位斜率 <b>q′</b><br>
+    ④ q、q′ → 导热系数 <b>k</b> 与侧向散热 <b>h</b>（单位、不确定度）<br>
+    ⑤ 结果可信吗？限制在哪？下一步做什么
+  </div>
+  <div class="meta">
+    使用者：Ricky Huang（团队 R-X）<br>
+    用途：F1 期末汇报／口试的五个必答问题，每节 = 30 秒口述版 + 正文 + 追问预案<br>
+    写法：θ = T − T<sub>∞</sub>；κ = k/(ρc)，ν = hP/(ρcA)；与《为什么除以 ρc》《Q10》同一套记号<br>
+    数据：五周期 100–500 s（PI，35 ± 5 °C）；逐通道数字取 200 s 记录<br>
+    生成日期：2026-11-30 · 5 节 + 附录 A（口述稿）/B（英文卡）/C（数字清单）
+  </div>
+  <div style="margin-top:16mm; border-left:3pt solid #b03a2e; padding:4pt 0 4pt 9pt;
+              font-size:9.2pt; color:#333; line-height:1.55;">
+    <b style="color:#b03a2e;">收场用的一句（英文）：</b><br>
+    <span class="en" style="font-size:8.8pt;">"We can defend κ to a few per cent and k to about five per cent; h only to a factor of two.
+    Every number is a diagnostic estimate because no window passed our pre-registered stationarity
+    tolerances — and the one period where the method provably fails (100 s) is itself evidence that
+    we understand the model's limits."</span>
+  </div>
+</div>
+
+<h1>0. 一页速览：五个问题，五句话</h1>
+
+<table class="keep">
+<tr><th style="width:5%">#</th><th style="width:22%">问题</th><th style="width:45%">一句话答案</th><th>锚定数字</th></tr>
+<tr><td class="num">①</td><td>六件硬件怎么造出可测边界？</td><td>固件用单一 <span class="mono">millis()</span> 时基把"正弦设定"变成 PWM，H 桥推到 TEC；<b>A0 进环、A1–A5 只测</b>。边界是被<b>实测</b>的 T1，不是被建模的 TEC。</td><td class="num">请求 4.80 °C → T1 1.69 °C（35 %）</td></tr>
+<tr><td class="num">②</td><td>守恒 + Fourier 怎么给方程？</td><td>切片：储 = 导进 − 漏出 ⇒ <span class="mono">ρcA θt = kA θxx − hPθ</span>；除以 ρcA 得 κ 与 ν，两个量都是<b>商</b>。</td><td class="num">κ 6.80e−5 m²/s · ν 1.20e−3 1/s</td></tr>
+<tr><td class="num">③</td><td>T1–T5 怎么给 q、q′？</td><td>每通道拟合 a + B cos + 相位 φ；<span class="mono">ln B</span> 对 x 的斜率 = −q，unwrap 后的 φ 对 x 的斜率 = −q′。</td><td class="num">200 s：q 15.65 · q′ 15.06</td></tr>
+<tr><td class="num">④</td><td>怎么变成 k、h？</td><td><span class="mono">κ = ω/(2qq′)</span>、<span class="mono">ν = κ(q²−q′²)</span>；再乘 <span class="mono">ρc</span> 与 <span class="mono">ρc·d/4</span>。</td><td class="num">k 164.5 ± 5 · h 9.3–18.2</td></tr>
+<tr><td class="num">⑤</td><td>可信吗？限制？下一步？</td><td>κ 五个频率自洽到 0.8 %、k 落在手册带内；但<b>没有一组通过稳态判据</b>，h 受近等量相减限制 ⇒ 全部 diagnostic。</td><td class="num">k ±5 % · h 只能到"倍"</td></tr>
+</table>
+
+<div class="k">
+<span class="kh">全文的一句话：</span>
+这条链的价值不在于"我们测了一个数"，而在于<b>每一层都能被独立检验</b>——边界被 T1 实测、方程被五个频率交叉检验、k 被文献／Bi⊥／平均场三条路副证；而 h 的不可信<b>有明确的数学原因</b>（ν 是两个近等量之差），这本身就是结论的一部分。
+</div>
+
+<div class="w">
+<b>两个必须先声明的口径。</b>
+① 所有数字来自五段 PI 记录（100–500 s），<b><span class="mono">qualified_periods_s = []</span></b>，即没有一组通过预注册的稳态判据 ⇒ 一律称 <b>diagnostic estimate</b>，报<b>逐周期范围</b>而不是置信区间。<br>
+② 相位符号约定：<span class="mono">φ = atan2(−S, C)</span>，<b>下游 φ 更负</b>（峰更晚）。本文一律写"更负"。
+</div>
+
+<h2>0.1 五问 ↔ 评分项 ↔ 证据</h2>
+
+<table class="keep">
+<tr><th style="width:6%">问</th><th style="width:26%">评分人在看什么</th><th style="width:34%">我们的证据（文件）</th><th>这一节的关键句</th></tr>
+<tr><td class="num">①</td><td>硬件链是否被理解成"产生可测边界"的仪器</td><td class="mono">*.csv 的 42 列 schema；<br>channel_fits 的 A0/T1 振幅比</td><td>边界是<b>实测</b>的 T1，不是 TEC 的请求值</td></tr>
+<tr><td class="num">②</td><td>会不会从守恒 + Fourier 推到偏微分方程，且量纲自洽</td><td class="mono">a4_finite_length_biot.md；<br>f1_derivation_kappa_nu.html</td><td>储 = 导进 − 漏出；κ、ν 是<b>商</b></td></tr>
+<tr><td class="num">③</td><td>会不会把五个温度变成两条斜率，且知道 unwrap</td><td class="mono">angstrom_fit.py；<br>spatial_fit 的协方差</td><td>取对数把指数变直线；相位先展开</td></tr>
+<tr><td class="num">④</td><td>会不会换算、会不会给单位、会不会给不确定度</td><td class="mono">m08_transport_parameters.json<br>（k、h、drift、conditioning）</td><td>k = κρc、h = νρc·d/4；h 只能到"倍"</td></tr>
+<tr><td class="num">⑤</td><td>诚不诚实：失败频率、稳态未通过、无室温计</td><td class="mono">qualified_periods_s = []；<br>settling 表；scan_timing_sensitivity</td><td>100 s 方法失效<b>本身</b>是结论</td></tr>
+</table>
+
+<div class="n"><b>怎么用这一页：</b>如果只有 60 秒，念表格第 4 列的五句话；如果有 8 分钟，每问一句 + 一个数字；被追问细节，翻对应章节的"追问预案"。</div>
+
+
+
+<h1 class="pb">1. 六件硬件如何造出一个"可测"的热边界条件</h1>
+
+<div class="say">
+<b>30 秒版：</b>GUI 只上传计划，<b>固件持有时基</b>用相位累加器生成 <span class="mono">T_set = 35 + 5 sin(ωt)</span>，PI 拿 <b>A0</b>（TEC 冷面）的读数算 PWM，H 桥用 D9/D10 单向驱动 TEC，热流经接触面进入铝棒，A1–A5 沿棒测量。关键在于两级分工：<b>A0 在环内、A1–A5 只在环外测量</b>——所以棒底的边界是<b>测出来的 T1</b>，而不是"我们以为 TEC 给了多少"。
+</div>
+
+<figure>
+  <img src="../figures/f1_five/fig01_boundary_chain.png" alt="图 1-1｜从请求到可测边界：链条与振幅阶梯">
+  <figcaption><span class="cap"><b>图 1-1｜从请求到可测边界：链条与振幅阶梯</b></span><br>
+  <b>上图：</b>实线是"指令 → 热量 → 温度"的正向链，红色点线是唯一进入控制环的反馈（A0）。<b>下图：</b>200 s 记录里每一级的振幅——请求 4.80 °C 到 A0 几乎不损失，但过完接触面到 T1 只剩 <b>1.69 °C（35 %）</b>，再沿棒掉到 T5 的 <b>0.10 °C（2 %）</b>。<br>
+  <b>看图要点：</b>① 边界不是"请求值"，是 T1 的实测值——35 % 的损失被<b>测到了</b>，所以不必建模；② 振幅阶梯本身就是 q 的直观来源；③ T4/T5 只剩 4 % 与 2 %，这就是拟合只取 T1–T3 的理由（第 3 节）。
+  </figcaption>
+</figure>
+
+<h2>1.1 每一件的职责与"为什么这样分"</h2>
+
+<table>
+<thead><tr><th style="width:13%">环节</th><th style="width:44%">它做什么（实现细节）</th><th>为什么必须是这样</th></tr></thead>
+<tr><td><b>TEC + H 桥</b></td><td>Peltier 元件，D9 加热 / D10 制冷；每次输出前<b>先把两脚都写 0</b> 再写目标方向。正负 PWM 就是净热流方向与大小。</td><td>单向双路桥必须软件互锁，否则半桥直通；带符号 PWM 让"加热/制冷"用一个数表达。</td></tr>
+<tr><td><b>热敏电阻 ×6</b></td><td>100 kΩ 分压 → <span class="mono">R = 100k·ADC/(1023−ADC)</span> → β 方程 <span class="mono">1/T = 1/298.15 + ln(R/100k)/4540</span>。A0 采 1000 次、A1–A5 各 100 次平均；ADC 触顶/触底即返回 <span class="mono">nan</span>（断线检测）。</td><td>100 kΩ 让 25 °C 附近 ADC 分辨率最高；A0 是反馈输入，噪声压到 <b>1/√1000 ≈ 1/32</b>；棒上通道只用于拟合，可由时间拟合平均掉。</td></tr>
+<tr><td><b>PI 控制器</b></td><td><span class="mono">pwm = Kp·e + Ki∫e</span>，<span class="mono">e = T_set − T_A0</span>；负命令先乘 <span class="mono">ratio = 3.5035</span> 再限幅 ±96；条件积分抗饱和。</td><td>冷热不对称（同 PWM 下加热约 3.5 倍 ΔT）会把正弦顶出 DC 偏置；<b>补偿必须在限幅之前</b>，否则限幅失效且削顶是非线性的。</td></tr>
+<tr><td><b>Arduino 固件</b></td><td>相位累加器 <span class="mono">phase += 2π·Δt/T</span>（fmod 2π）→ <span class="mono">T_set</span>；换频时把 Δt 在步边界切两段 ⇒ <b>相位连续</b>；每 500 ms 输出一行 42 列固定 schema。</td><td>波形与样本共用同一个 <span class="mono">millis()</span> ⇒ 无"两时钟"假相位。若波形用主机 <span class="mono">time.time()</span> 生成，时钟偏移会变成公共相位平移＋<b>相位斜坡</b>，后者会<b>伪造 q′</b>。</td></tr>
+<tr><td><b>Python GUI</b></td><td>上传计划（<span class="mono">CLEAR/CONFIG/CAL/STEP/COMMIT</span>）+ 显式 <span class="mono">START</span>；六路实时曲线；落盘 <span class="mono">*.csv</span> + <span class="mono">*.serial.log</span> + <span class="mono">*_plan_*.json</span>（含源哈希）；每 0.4 s 发 <span class="mono">PING</span>。</td><td><b>GUI 不参与实时闭环</b>：主机卡顿不进边界温度；主机死掉时固件 2 s 内归零（比 Module 7 保持最后一条 PWM 安全）。</td></tr>
+<tr><td><b>安全层</b></td><td>10–45 °C 运行区、TEC 60 °C、T1 56 °C、心跳 2 s、控制间隔 2 s、故障锁存（须 <span class="mono">CLEAR</span> 且传感器回安全区才可重启）。</td><td>课件的 40 ± 16 °C 被运行区否决，于是用 35 ± 5 °C；故障锁存避免"拍一下就好"。</td></tr>
+</table>
+
+
+<h2>1.2 "可测"到底指什么：三条定义</h2>
+
+<div class="step"><div class="no">1</div><div class="bd"><b>入口温度是直接测的，不是推的。</b>反演把 T1 的实测时间序列当 <b>Dirichlet 边界</b> <span class="mono">θ(0,t)</span>。于是 TEC 的热容、焊料、接触热阻<b>全部影响都被这个读数吸收了</b>，不必给它们建任何模型。</div></div>
+<div class="step"><div class="no">2</div><div class="bd"><b>控制目标 ≠ 边界条件。</b>A0 与 T1 之间隔着陶瓷 + 焊料 + 接触热阻，是一段低通：请求 4.80 °C，A0 拿到 4.80 °C，<b>T1 只剩 1.69 °C（35 %），滞后 0.74 rad（200 s 时约 24 s）</b>。这就直接回答了"为什么不能拿 A0 当边界"。</div></div>
+<div class="step"><div class="no">3</div><div class="bd"><b>边界是"可复现的正弦"，而且有残差证据。</b>每 0.5 s 一行（200 s 周期 ⇒ 400 点/周期）；T1 的边界相对拟合残差 <span class="mono">boundary_relative_rms = 0.0203</span>，即 <b>2.0 %</b>——这是"交付到棒底的确实是干净正弦"的定量证据，也是后面所有斜率能成立的前提。</div></div>
+
+<h2>1.3 一条真实记录的逐级数字（200 s，最后五个完整周期）</h2>
+
+<table class="keep">
+<tr><th style="width:12%">通道</th><th style="width:11%">位置 x</th><th style="width:12%">均值 (°C)</th><th style="width:12%">振幅 (°C)</th><th style="width:9%">相对 A0</th><th style="width:14%">相位 (rad)</th><th>读法</th></tr>
+<tr><td class="num">A0 (TEC)</td><td class="num">0</td><td class="num">35.00</td><td class="num">4.797</td><td class="num">100 %</td><td class="num">−1.666</td><td>反馈通道，PI 跟到几乎重合</td></tr>
+<tr><td class="num">T1</td><td class="num">0 mm</td><td class="num">32.15</td><td class="num">1.687</td><td class="num">35.2 %</td><td class="num">−2.405</td><td><b>边界</b>：比 A0 晚 0.74 rad</td></tr>
+<tr><td class="num">T2</td><td class="num">38.5 mm</td><td class="num">30.72</td><td class="num">0.918</td><td class="num">19.1 %</td><td class="num">−2.984</td><td>振幅已掉一半（q 的作用）</td></tr>
+<tr><td class="num">T3</td><td class="num">89.5 mm</td><td class="num">29.71</td><td class="num">0.422</td><td class="num">8.8 %</td><td class="num">−3.754</td><td>越过 −π，<b>必须 unwrap</b></td></tr>
+<tr><td class="num">T4</td><td class="num">140.5 mm</td><td class="num">28.97</td><td class="num">0.198</td><td class="num">4.1 %</td><td class="num">−4.512</td><td>接近噪声底（残差 ~0.04 °C）</td></tr>
+<tr><td class="num">T5</td><td class="num">191.5 mm</td><td class="num">28.22</td><td class="num">0.097</td><td class="num">2.0 %</td><td class="num">−5.331</td><td>SNR &lt; 5，不进拟合</td></tr>
+</table>
+<p class="small">来源：<span class="mono">five_period_review/m08_pi_p200s_analysis.json</span> 的 <span class="mono">analysis.channel_fits</span>。相位为<b>展开后</b>的值；原始 <span class="mono">atan2</span> 在 T3 处会跳回 +2.529。</p>
+
+<h2>1.4 采样：为什么"不同时采"仍然可接受</h2>
+
+<div class="f">一次 analogRead ≈ 112 µs（Module 1 实测）
+全扫描 = A0 1000×112 µs + 5×100×112 µs ≈ 0.169 s
+  ⇒ 同一行数据里 T5 比 T1 晚约 45 ms
+相位误差 δφ = ω·Δt
+  100 s: ω = 0.0628 rad/s, Δt = 0.045 s ⇒ δφ ≈ 2.9 mrad
+仓库敏感性分析（m08_scan_timing_sensitivity.json）：加扫描时序修正后 κ 只变 −0.08%</div>
+
+<div class="n"><b>这句话很值钱：</b>"扫描偏斜是<b>已量化、非主因</b>的项——0.17 s 的通道间延迟在 100 s 周期上只值 2.9 mrad，修正后 κ 变化 &lt; 0.1 %。" 主动说出"我排查过并给出了量级"，比说"我们希望影响不大"强得多。</div>
+
+<h2>1.5 追问预案</h2>
+
+<table class="keep">
+<tr><th style="width:29%">会被问</th><th>怎么答</th></tr>
+<tr><td>为什么不用 A0 当边界？</td><td>A0 在 TEC 冷面，与棒底隔着陶瓷/焊料/接触热阻；实测 4.80 → 1.69 °C、滞后 0.74 rad。<b>用 A0 就是把这段未知热阻塞进模型</b>；用 T1 则把它变成测量值。</td></tr>
+<tr><td>控制为什么不放在 Python？</td><td>① 主机抖动会变成边界温度的抖动；② 主机死掉时没人关输出。放在固件里：相位与样本同源，心跳丢失 2 s 内自动归零。</td></tr>
+<tr><td>PI 会不会把棒的信息带进边界？</td><td>不会：反馈只有 A0，A0 只看 TEC 冷面。<b>棒的变化不进控制环</b>，边界不会被"自激"污染（这正是 Q12 里我们不用自激振荡的原因）。</td></tr>
+<tr><td>某段饱和了怎么办？</td><td>饱和 ⇒ 边界被削顶 ⇒ 非纯正弦 ⇒ 残差出现 3ω。<b>我们的判据就是饱和样本数</b>：200 s 的 OPEN/P/PI 三段均为 0；100 s 的 P 段有 28 个（比例带只有 ±1.92 °C），所以那段只作对照、不进结论。</td></tr>
+<tr><td>边界 2 % 的残差怎么算的？</td><td>用拟合出的 (a, B, φ) 重构 T1，与实测逐点比较的 RMS，再除以振幅 B。</td></tr>
+</table>
+
+
+<h1>2. 能量守恒 + Fourier：棒模型是怎么长出来的</h1>
+
+<div class="say">
+<b>30 秒版：</b>取一段薄片，<b>存起来的 = 导进来的 − 漏出去的</b>。Fourier 给"导"（<span class="mono">−kA ∂T/∂x</span>），Newton 冷却给"漏"（<span class="mono">hPθ</span>），守恒给"存"（<span class="mono">ρcA ∂θ/∂t</span>）。三行写成一个式子 <span class="mono">ρcAθt = kAθxx − hPθ</span>，除以 <span class="mono">ρcA</span> 得到 <b>κ = k/(ρc)</b> 与 <b>ν = hP/(ρcA)</b>——注意它们是<b>商</b>，不是新物理常数。
+</div>
+
+<h2>2.1 四行推导（A4 Part 2 的同一套，但要能口述）</h2>
+
+<div class="f">取 x → x+dx 的薄片：A = πd²/4，P = πd，θ = T − T∞
+
+轴向导热（Fourier）：   Q̇_x     = −k A ∂θ/∂x
+侧向散热（Newton）：    Q̇_side  =  h P dx θ
+能量守恒（无内热源）：   ∂/∂t(ρcA dx θ) = Q̇_x − Q̇_{x+dx} − h P dx θ</div>
+
+<div class="eq">ρcA ∂θ/∂t = kA ∂²θ/∂x² − hPθ &nbsp;&nbsp;★</div>
+
+<div class="eq small">÷ ρcA ⟹ &nbsp; ∂θ/∂t = <span class="sym">κ</span> ∂²θ/∂x² − <span class="sym">ν</span>θ &nbsp;&nbsp;with&nbsp;&nbsp; <span class="sym">κ</span> = k/(ρc) [m²/s] &nbsp;·&nbsp; <span class="sym">ν</span> = hP/(ρcA) = 4h/(ρc d) [1/s]</div>
+
+<table class="keep">
+<tr><th style="width:26%">项</th><th style="width:32%">量纲推导</th><th style="width:12%">结果</th><th>它在说什么</th></tr>
+<tr><td class="mono">ρcA ∂θ/∂t</td><td>(kg/m³)(J/kg·K)(m²)(K/s)</td><td class="num">W/m</td><td><b>储热速率</b>：这一点每秒存进多少能量</td></tr>
+<tr><td class="mono">kA ∂²θ/∂x²</td><td>(W/m·K)(m²)(K/m²)</td><td class="num">W/m ✔</td><td><b>净流入的导热</b>：二阶导正是"进出口之差的变化率"</td></tr>
+<tr><td class="mono">hPθ</td><td>(W/m²·K)(m)(K)</td><td class="num">W/m ✔</td><td><b>侧向漏出</b>：正比于"比空气高多少"（θ 本身），所以是 −νθ 而不是常数</td></tr>
+<tr><td class="mono">κ = k/ρc</td><td>(W/m·K) / (kg/m³ · J/kg·K)</td><td class="num">m²/s</td><td>扩散率：同样的 k，ρc 越大越"难热起来"</td></tr>
+<tr><td class="mono">ν = hP/ρcA</td><td>(W/m²·K)(m) / (kg/m³·J/kg·K)(m²)</td><td class="num">1/s</td><td>漏热速率：棒越细（P/A 大）漏得越快</td></tr>
+</table>
+
+<div class="n"><b>为什么必须要有 −νθ 这一项（本节最重要的一句）：</b>若 ν = 0，正弦沿棒只按 <span class="mono">e^{−qx}</span> 衰减，而 q 完全由 ω/κ 决定 ⇒ <b>κ 与 h 无法分离</b>。正是侧向散热让"衰减（q）"与"滞后（q′）"错开，两个观测量才变成两个独立方程。这也解释了 Q10：<b>稳态只有一个数 m² = ν/κ，周期法有两个数 (q, q′)</b>。</div>
+
+<h2>2.2 假设清单：每一条都要能指出证据</h2>
+
+<table>
+<tr><th style="width:24%">假设</th><th style="width:34%">为什么可以假设 / 怎么检查</th><th>如果它不成立会怎样</th></tr>
+<tr><td><b>一维</b>（截面一个温度）</td><td><span class="mono">Bi⊥ = h(A/P)/k = hd/(4k)</span>；用最终 h、k 得 <b>1.9–3.5×10⁻⁴ ≪ 0.1</b>。即使 h 增到 60（强制风冷）也只有 1×10⁻³。</td><td>截面内出现径向温差，A、P、k 不能再当常数写进方程。</td></tr>
+<tr><td>k、ρ、c 与 T 无关</td><td>工作区 30–40 °C，6061-T6 在此区间 k 变化 &lt; 1 %。</td><td>振幅衰减会变成非线性，<span class="mono">ln B</span> 对 x 不再是直线。</td></tr>
+<tr><td>h 沿表面均匀且线性（Newton）</td><td>这是 h 的<b>定义</b>。不均匀会让 q 在 x 上轻微弯曲（我们的残差没显示出弯曲）。</td><td>q 变成"平均意义"的量，且与位置相关。</td></tr>
+<tr><td>无内热源、T<sub>∞</sub> 常数</td><td>无电流通过铝棒；T<sub>∞</sub> 漂移只进<b>平均场</b>，周期场对 T<sub>∞</sub> 一阶免疫（θ 只关心差值）。</td><td>平均场 m 偏，h 偏；κ 不受一阶影响。</td></tr>
+<tr><td><b>轴向</b>：半无限</td><td>周期场里有限长修正只有 <b>0.2 %</b>（<span class="mono">finite_tip_kappa_shift_fraction = −0.0022</span>）；平均场则用<b>有限长 cosh</b>（A4 显示 T5 处 27 %）。</td><td>用半无限算平均场 ⇒ m 被高估；用有限长算周期场 ⇒ 多此一举但无害。</td></tr>
+</table>
+<p class="small">注意最后一行：<b>Bi⊥ 小只证明"每个截面一个温度"，不证明"半无限"</b>——径向一维性与轴向有限长是两件事，必须分开表述（A4 Part 4 的评分点）。</p>
+
+<figure class="half">
+  <img src="../figures/f1_handbook/fig15_biot.png" alt="图 2-1｜横向 Biot 数">
+  <figcaption><span class="cap"><b>图 2-1｜横向 Biot 数：任何合理的 h 都远小于 0.1</b></span><br>
+  橙带是推断的 h 区间 9.3–18.2；绿色横带是 Bi⊥ &lt; 0.1 的"一维成立"区。结论对 h <b>极不敏感</b>：h 增大 100 倍，Bi⊥ 仍 &lt; 0.02。
+  </figcaption>
+</figure>
+
+<h2>2.3 三行解：一个复指数携带两个可观测量</h2>
+
+<div class="f">θ = Re[ Θ₀ e^{iωt} e^{−(q + i q′)x} ]，记 s = q + i q′
+
+∂θ/∂t   = iω θ
+∂²θ/∂x² = s² θ = (q² − q′² + 2i q q′) θ
+
+代入 ∂θ/∂t = κ ∂²θ/∂x² − νθ，两边除以 θ：
+   iω = κ(q² − q′²) − ν + i·2κ q q′
+
+虚部：  ω  = 2κ q q′        →  κ = ω / (2 q q′)
+实部：  0  = κ(q² − q′²) − ν →  ν = κ (q² − q′²)
+相除：  ν/κ = q² − q′² = m²</div>
+
+<div class="n"><b>为什么可以"猜"这个解：</b>① 方程线性 ⇒ 任何驱动都能分解成正弦叠加，只研究一个频率；② 线性系统输入 <span class="mono">e^{iωt}</span> 必然产生同频输出，只改<b>幅度与相位</b>，所以"同频 × 只与 x 有关的复函数"是完备的；③ x 方向只剩常系数二阶 ODE，两根 <span class="mono">±(q+iq′)</span>，取衰减的那个（波不会从端部长出来）；④ 所以 q 与 q′ <b>不是两个额外假设，而是同一个根的实部与虚部</b>——这就是它们必须由同一个方程组联系的原因。</div>
+
+<h2>2.4 三个长度尺度（同一个扩散过程的三个投影）</h2>
+
+<table class="keep">
+<tr><th style="width:22%">长度</th><th style="width:16%">定义</th><th style="width:26%">实测值</th><th>含义</th></tr>
+<tr><td>平均温度衰减长度</td><td class="mono">ℓ_mean = 1/m</td><td class="num">17–19 cm（m ≈ 5.4）</td><td>稳态（零频）温度随距离衰减的尺度</td></tr>
+<tr><td>振幅衰减长度</td><td class="mono">ℓ_amp = 1/q</td><td class="num">4.7 cm (100 s) → 9.5 cm (500 s)</td><td>振荡幅值降到 1/e 的距离；<b>实部</b></td></tr>
+<tr><td>一弧度相位长度</td><td class="mono">ℓ_phase = 1/q′</td><td class="num">4.6 cm (100 s) → 11.3 cm (500 s)</td><td>相位滞后 1 rad 的距离；<b>虚部</b></td></tr>
+</table>
+<p>三者由 <span class="mono">m² = q² − q′²</span> 连起来。<b>被问"三个长度的区别"时的答法：</b>前两个是同一个扩散过程在实部（衰减）与虚部（滞后）上的投影，第三个是它的零频极限。</p>
+
+<div class="w"><b>最容易说错：</b>不要写 <span class="mono">m = q − q′</span> 或 <span class="mono">m = q</span>。正确关系是 <b><span class="mono">m² = q² − q′²</span></b>。<b>当 q′ ≥ q 时 m 变成虚数 ⇒ 物理上不成立</b>——这正是 100 s 数据给出的失败信号（第 4 节）。</div>
+
+
+<h1>3. T1–T5 如何给出振幅斜率 q 与相位斜率 q′</h1>
+
+<div class="say">
+<b>30 秒版：</b>五个传感器就是"同一列波在五个位置"。对每个通道、每个周期拟合三参数正弦（<b>频率是计划里已知的</b>，不用拟合），得到振幅 B 与相位 φ。然后做两条直线：<span class="mono">ln B</span> 对 x 的斜率是 <b>−q</b>（指数衰减取对数变直线），<b>展开后</b>的 φ 对 x 的斜率是 <b>−q′</b>。两条斜率就是方程的两个投影。
+</div>
+
+<h2>3.1 三步流水线</h2>
+
+<table class="keep">
+<tr><th style="width:6%">#</th><th style="width:26%">做什么</th><th style="width:30%">具体式子</th><th>得到的量</th></tr>
+<tr><td class="num">1</td><td>逐通道、逐周期正弦拟合</td><td class="mono">θ_i(t) = a_i + C_i cos ωt + S_i sin ωt<br>B_i = √(C_i²+S_i²)，φ_i = atan2(−S_i, C_i)</td><td>每个通道三个数：均值 <b>a</b>、振幅 <b>B</b>、相位 <b>φ</b></td></tr>
+<tr><td class="num">2</td><td>相位展开（unwrap）</td><td class="mono">φ_i → φ_i − 2π·k</td><td>让 φ 随 x <b>单调下降</b>，否则斜率错 2π/Δx</td></tr>
+<tr><td class="num">3</td><td>两条加权最小二乘</td><td class="mono">ln B_i = ln B₀ − q x<br>φ_i = φ₀ − q′ x</td><td><b>q、q′</b>（1/m），附带 (q, q′) 协方差</td></tr>
+</table>
+
+<div class="n"><b>为什么取对数不会引入偏差：</b><span class="mono">ln B</span> 仍是 x 的<b>线性</b>函数，指数衰减被"拉直"；权取 <span class="mono">δ(lnB) = δB/B</span>，所以噪声大的远端点自动降权。这一步没有近似，只是换了个坐标。</div>
+
+<h2>3.2 一个循环给出的三个数（200 s）</h2>
+
+<table class="keep">
+<tr><th style="width:10%">通道</th><th style="width:16%">均值 a (°C)</th><th style="width:16%">振幅 B (°C)</th><th style="width:18%">相位 φ (rad)</th><th style="width:18%">拟合残差 RMS (°C)</th><th>备注</th></tr>
+<tr><td class="num">T1</td><td class="num">32.149</td><td class="num">1.687</td><td class="num">−2.405</td><td class="num">0.034</td><td>边界，振幅最大、SNR 最好</td></tr>
+<tr><td class="num">T2</td><td class="num">30.715</td><td class="num">0.918</td><td class="num">−2.984</td><td class="num">0.043</td><td>进入 q 的斜率</td></tr>
+<tr><td class="num">T3</td><td class="num">29.711</td><td class="num">0.422</td><td class="num">−3.754</td><td class="num">0.043</td><td>越过 −π：unwrap 的关键点</td></tr>
+<tr><td class="num">T4</td><td class="num">28.973</td><td class="num">0.198</td><td class="num">−4.512</td><td class="num">0.040</td><td>SNR ≈ 5</td></tr>
+<tr><td class="num">T5</td><td class="num">28.224</td><td class="num">0.097</td><td class="num">−5.331</td><td class="num">0.034</td><td><b>SNR ≈ 2.4</b> ⇒ 不进拟合</td></tr>
+</table>
+<p class="small">残差五列几乎相同（0.034–0.043 °C）⇒ 这就是本装置的<b>噪声底</b>；振幅低于 0.2 °C 时信号已经和噪声同量级，所以"只用 T1–T3"不是偷懒，是判据。</p>
+
+<figure>
+  <img src="../figures/f1_handbook/fig04_spatial_fit.png" alt="图 3-1｜q 与 q′ 就是两条直线的斜率">
+  <figcaption><span class="cap"><b>图 3-1｜q 与 q′ 就是两条直线的斜率（200 s 与 500 s 各一组）</b></span><br>
+  <b>上排：</b>纵轴取对数后指数衰减变直线，斜率 = −q。方块是真正进入拟合的 T1–T3，橙虚线是 <span class="mono">B₀e^{−qx}</span>。<br>
+  <b>下排：</b>展开后的相位随距离线性下降，斜率 = −q′。<br>
+  <b>看图要点：</b>① 周期越长，两条线的斜率都越小；② 500 s 的 T4/T5 明显<b>偏离直线</b>（衰减变慢）——这是"端部不是无限远"的痕迹，也是最终只保留 T1–T3 的原因；③ 图上标的 q 是半无限两步拟合值（200 s：15.46），最终表里的 15.65 来自<b>复数有限长模型</b>，差 1.2 %。
+  </figcaption>
+</figure>
+
+<h2>3.3 unwrap 不是可选项</h2>
+
+<figure>
+  <img src="../figures/f1_handbook/fig05_unwrap.png" alt="图 3-2｜为什么相位必须先展开">
+  <figcaption><span class="cap"><b>图 3-2｜为什么相位必须先展开</b></span><br>
+  红点是 <span class="mono">atan2</span> 直接返回的值，被限制在 (−π, π]；青线是展开后的真实相位。T1 的 −2.41、T2 的 −2.98 一路走到 T3 的 <b>−3.75</b>，越过了 −π = −3.14，原始值会<b>跳回 +2.53</b>。<br>
+  <b>看图要点：</b>拿红点做线性拟合，斜率会被这一次跳变彻底毁掉（错一个 2π）；19 cm 上累计的相位差在 100 s 时可达 <b>4.2 rad</b>。所以永远<b>先 unwrap 再拟合</b>（官方口试第 9 题）。
+  </figcaption>
+</figure>
+
+<h2>3.4 五个周期的 q 与 q′</h2>
+
+<table class="keep">
+<tr><th style="width:9%">T (s)</th><th style="width:11%">q (1/m)</th><th style="width:11%">q′ (1/m)</th><th style="width:15%">1/q (cm)</th><th style="width:15%">1/q′ (cm)</th><th>读法</th></tr>
+<tr><td class="num">100</td><td class="num">21.26</td><td class="num">21.89</td><td class="num">4.7</td><td class="num">4.6</td><td>q′ &gt; q ⇒ 后面会得到 ν &lt; 0，方法失效</td></tr>
+<tr><td class="num">200</td><td class="num">15.65</td><td class="num">15.06</td><td class="num">6.4</td><td class="num">6.6</td><td>最接近通过稳态判据的一段</td></tr>
+<tr><td class="num">300</td><td class="num">12.75</td><td class="num">12.04</td><td class="num">7.8</td><td class="num">8.3</td><td>—</td></tr>
+<tr><td class="num">400</td><td class="num">11.42</td><td class="num">9.84</td><td class="num">8.8</td><td class="num">10.2</td><td>q−q′ 拉开，ν 变大（h 也变大）</td></tr>
+<tr><td class="num">500</td><td class="num">10.52</td><td class="num">8.85</td><td class="num">9.5</td><td class="num">11.3</td><td>渗透最深、信噪比最好之一</td></tr>
+</table>
+<p class="small">数值为<b>复数有限长模型</b>（<span class="mono">finite_insulated_tip</span>）对 T1–T3 的拟合值；半无限两步拟合给 200 s 的 q = 15.46（差 1.2 %），κ 差 <b>−0.22 %</b>。</p>
+
+<h2>3.5 追问预案</h2>
+
+<table class="keep">
+<tr><th style="width:29%">会被问</th><th>怎么答</th></tr>
+<tr><td>为什么只用 T1–T3？</td><td>噪声底约 <b>0.04 °C</b>；100 s 时 T5 振幅只剩 T1 的 <b>1.7 %</b>、200 s 时 6 %，SNR &lt; 5。把远端点放进去只会把斜率拉平，<b>降低 q 的可靠性换取一个假的"点更多"</b>。</td></tr>
+<tr><td>斜率为什么不是从 T1 直接算？</td><td>因为需要<b>多个位置</b>才能把"边界值"与"空间衰减率"分开。只用一个通道，B₀ 与 q 完全混在一起（这正是 Q10 的稳态困局在空间上的版本）。</td></tr>
+<tr><td>q 的误差怎么来的？</td><td>加权最小二乘的斜率标准误 + 逐周期散布（<span class="mono">finite_cycle_q_qprime</span>）；不含位置误差（那是系统项，按 ±1 mm 做边界情景）。</td></tr>
+<tr><td>有限长为什么只差 1 %？</td><td>因为振荡场在 T1–T3 区间里衰减很快（<span class="mono">ℓ_amp ≈ 6 cm</span>），到端部 (<span class="mono">L = 27 cm ≈ 4.3 ℓ_amp</span>) 时波已衰减到 e^{−4.3}；而平均场衰减慢（17 cm），端部影响就大得多。</td></tr>
+</table>
+
+
+<h1>4. 两条斜率如何变成 k 与 h（含单位与不确定度）</h1>
+
+<div class="say">
+<b>30 秒版：</b>先反解 <span class="mono">κ = ω/(2qq′)</span>、<span class="mono">ν = κ(q²−q′²)</span>，再乘回材料与几何：<span class="mono">k = κρc</span>、<span class="mono">h = νρc·(d/4)</span>。五个频率给出 <b>k = 164.5 W/(m·K)</b>（条件误差 2–5 %，材料带 ±1.5 %），与 6061-T6 的 166–172 相符；<b>h 只能报到 9–18 W/(m²·K)</b>，因为 ν 是两个近等量之差，条件数 6–26。
+</div>
+
+<h2>4.1 换算：两步，每步都要带单位</h2>
+
+<div class="f">① 从斜率到输运系数
+   κ = ω / (2 q q′)                 [m²/s]      扩散率
+   ν = κ (q² − q′²)  = κ m²         [1/s]       侧向漏热速率
+   m² = ν/κ = q² − q′²              [1/m²]      零频（平均场）波数
+
+② 从输运系数到物性（材料 + 几何）
+   k = κ · ρ c                      [W/(m·K)]
+   h = ν · ρ c · A/P = ν ρ c (d/4)  [W/(m²·K)]
+
+常数：ρ = 2700 kg/m³（±27）    c = 896 J/(kg·K)（±18）
+      ρc = 2.4192e6 J/(m³·K)    d/4 = 0.01277/4 = 3.1925e-3 m
+换算尺：κ(1e-5) × 24.19 = k      ν(1e-3) × 7.72 = h</div>
+
+<div class="n"><b>为什么 h 乘的是 <span class="mono">d/4</span> 而不是 <span class="mono">4/d</span>：</b>因为反解时要把 <span class="mono">P/A</span> 除回去 ⇒ 乘的是 <span class="mono">A/P = d/4</span>。<b>这是最容易写反的一步</b>，也是被追问的高频点。核对方法：<span class="mono">ν ~ hP/(ρcA)</span>，量纲 <span class="mono">(W/m²K·m)/(J/m³K·m²) = 1/s</span> ✔。</div>
+
+<h2>4.2 主结果表（五个周期）</h2>
+
+<table class="keep">
+<tr><th style="width:8%">T (s)</th><th style="width:15%">κ (1e−5 m²/s)</th><th style="width:14%">k (W/m·K)</th><th style="width:14%">ν (1e−3 1/s)</th><th style="width:14%">h (W/m²K)</th><th>诚实评价</th></tr>
+<tr><td class="num">100</td><td class="num">6.75 ± 0.13</td><td class="num">163 ± 3</td><td class="num"><b>−1.84</b> ± 1.54</td><td class="num">不报</td><td>q′ &gt; q ⇒ ν &lt; 0（侧向加热），方法失效，只保留 κ</td></tr>
+<tr><td class="num">200</td><td class="num">6.66 ± 0.14</td><td class="num">161 ± 3</td><td class="num">1.21 ± 0.49</td><td class="num">9.4 ± 3.8</td><td>最接近通过稳态判据；h 相对误差 40 %</td></tr>
+<tr><td class="num">300</td><td class="num">6.83 ± 0.34</td><td class="num">165 ± 8</td><td class="num">1.20 ± 0.93</td><td class="num">9.3 ± 7.2</td><td>h 几乎"零信息"（±78 %）</td></tr>
+<tr><td class="num">400</td><td class="num">6.99 ± 0.19</td><td class="num">169 ± 5</td><td class="num">2.35 ± 0.57</td><td class="num">18.2 ± 4.4</td><td>h 比 200 s 大一倍</td></tr>
+<tr><td class="num">500</td><td class="num">6.75 ± 0.30</td><td class="num">163 ± 7</td><td class="num">2.18 ± 0.58</td><td class="num">16.9 ± 4.5</td><td>与 400 s 同量级</td></tr>
+</table>
+<p class="small">κ、ν 的 ± 是<b>条件重复性标准误</b>（同一段数据内的逐周期散布），不是置信区间；k、h 的误差按 ρ、c 精确传播。汇总：<b>κ = 6.80×10⁻⁵ m²/s</b>（五点离散 0.8 %）、<b>k = 164.5 ± 3.0 W/(m·K)</b>、<b>h = 9.3–18.2 W/(m²·K)</b>。</p>
+
+<h2>4.3 为什么 k 稳、h 不稳（一句话讲透）</h2>
+
+<div class="eq small">ν = κ(q² − q′²) &nbsp;⟹&nbsp; δν/ν ≈ √[ (δκ/κ)² + ((2q δq)² + (2q′ δq′)²) / (q² − q′²)² ]</div>
+<div class="eq small">放大因子 ≡ (q² + q′²) / |q² − q′²| &nbsp;=&nbsp; <b>25.9 (200 s) · 17.4 · 6.8 · 5.8</b></div>
+
+<p><b>读法：</b>κ 只依赖<b>乘积</b> qq′，两边的误差部分抵消；而 ν 依赖<b>两个几乎相等的量之差</b>。所以 q、q′ 各 1 % 的误差会被放大成 ν 的 <b>6–26 %</b>，再乘 ρc·d/4，h 就只剩"量级"意义。这不是实验做得不好，<b>是 Angstrom 方法本身的数学性质</b>。</p>
+
+<figure>
+  <img src="../figures/f1_handbook/fig12_conditioning.png" alt="图 4-1｜为什么 h 不可信">
+  <figcaption><span class="cap"><b>图 4-1｜为什么 h 不可信：ν 是两个近等量之差</b></span><br>
+  纵轴是放大因子 <span class="mono">(q²+q′²)/|q²−q′²|</span>，即"q、q′ 的相对误差被放大几倍才变成 ν 的相对误差"。100 s 处 q′ &gt; q，分母变号 ⇒ ν 反号（<span class="mono">sign flip</span>）。<br>
+  <b>看图要点：</b>① 放大因子越大 h 越不可信，这正是 h 在 9–18 之间跳的原因；② 想改善 h 只能<b>降低放大因子</b>（更长周期、更小的 q′ 误差），<b>而不是多测几个周期取平均</b>——平均只压随机误差，不压这个放大。
+  </figcaption>
+</figure>
+
+<h2>4.4 不确定度必须分三层（不能相加成一个 ±）</h2>
+
+<table class="keep">
+<tr><th style="width:17%">层</th><th style="width:33%">手上有什么</th><th>量级与说法</th></tr>
+<tr><td><b>① 条件重复性</b></td><td><span class="mono">kappa_conditional_se</span>、<span class="mono">nu_conditional_se</span>、逐周期散布</td><td>κ <b>1.9–5.0 %</b>；ν <b>40–78 %</b>；h<b> 24–78 %</b>。这是"同一段数据内"的重复性。</td></tr>
+<tr><td><b>② 跨频段离散</b></td><td>五点均值与 SEM</td><td><b>0.8 %</b>——比 ① 还小，说明 ① 偏保守；但五点共享传感器与漂移环境，<b>不是独立样本</b>，不能当总不确定度。</td></tr>
+<tr><td><b>③ 系统误差（主导）</b></td><td>见下表，多数只有边界情景</td><td>所以只能说 "<span class="en">κ to a few per cent, k to about five per cent, h only to a factor of two</span>"。</td></tr>
+</table>
+
+<table>
+<tr><th style="width:24%">系统误差</th><th style="width:30%">证据 / 文件</th><th>方向与量级</th></tr>
+<tr><td>传感器位置（±1 mm）</td><td><span class="mono">geometry_scenario</span>：32 种符号组合</td><td>q、q′ 直接依赖 x ⇒ κ 可达数 %；<b>间隙误差是相关的</b>（原点平移会整体移动所有 x）。</td></tr>
+<tr><td>通道偏置 / 增益</td><td>M7 记录：0.5 °C 偏置使 m 变 5.1 %</td><td>偏置改振幅比 ⇒ <b>q 偏</b>；对 φ 影响小 ⇒ 主要打 κ（通过 qq′）。</td></tr>
+<tr><td>室温 / 漂移（无独立温度计）</td><td><span class="mono">m08_initial_tec_room_references.json</span></td><td>只影响<b>平均场</b> m 与 h（T∞ 20→28 °C ⇒ h 7.6→26.3）；<b>对 κ 无一阶影响</b>。</td></tr>
+<tr><td>端部条件</td><td><span class="mono">finite_tip_kappa_shift_fraction = −0.0022</span></td><td>若真实端部有对流，平均场 m 被高估 ⇒ h 偏高；周期场仅 0.2 %。</td></tr>
+<tr><td>窗口未真稳态</td><td>五段全部未通过判据</td><td>残余漂移不是零均值噪声 ⇒ <b>ν 被系统性拉偏</b>（h 不可信的第二个原因）。</td></tr>
+<tr><td>扫描偏斜 0.17 s</td><td><span class="mono">m08_scan_timing_sensitivity.json</span></td><td>κ 只变 −0.08 % ⇒ <b>已量化、非主因</b>。</td></tr>
+<tr><td>材料常数</td><td>手册值，不是本棒实测</td><td>ρ ±1 %、c ±2 % ⇒ k 的绝对值 <b>±1.5 %</b> 系统项。</td></tr>
+</table>
+
+<div class="w"><b>报告口径（照这两句念就行）：</b><br>
+"<span class="en">k = 164.5 W/(m·K); conditional fit error 2–5 % and a material-property band of ±1.5 %. The dominant systematics are sensor position and channel offset, which we bound but do not convert to a standard uncertainty. So we quote <b>165 ± 5 W/(m·K)</b> and compare with 166–172.</span>"<br>
+"<span class="en">h is between <b>9 and 18 W/(m²·K)</b> across five periods, consistent in order of magnitude with natural convection near 10, but not resolved better than a factor of two because ν is a near-cancellation.</span>"<br>
+<b>绝对不要说</b> "h = 14 ± 2"——没有任何依据支持 ±2。</div>
+
+
+<h2>4.5 追问预案</h2>
+
+<table class="keep">
+<tr><th style="width:29%">会被问</th><th>怎么答</th></tr>
+<tr><td>k 的单位怎么来的？</td><td><span class="mono">κ[m²/s] × ρc[J/(m³K)] = (m²/s)(J/m³K) = J/(s·m·K) = W/(m·K)</span> ✔ 逐项写一次即可。</td></tr>
+<tr><td>h 用的是 A/P 还是 P/A？</td><td>反解时乘 <b>A/P = d/4</b>。核对：<span class="mono">ν = hP/(ρcA)</span> 的两边量纲都是 1/s。</td></tr>
+<tr><td>100 s 为什么不报 h？</td><td>q′ &gt; q ⇒ <span class="mono">q² − q′² &lt; 0</span> ⇒ ν &lt; 0 ⇒ 侧向"加热"，被动铝棒不可能。判为<b>方法失效</b>，并给出机制：短周期相位斜率最大（21.9 1/m）、斜率对相位误差最敏感、T2/T3 振幅只剩 45 %/9 %。</td></tr>
+<tr><td>为什么 400/500 s 的 h 是 200 s 的两倍？</td><td>ν 从 1.21e−3 跳到 2.2–2.35e−3，正好是"q−q′ 拉开"的时候；这既有真实（低频渗透更深、更接近平均场的漏热）也有漂移（那两段均值跨度最大，0.311/0.129 °C）。所以我们<b>不平均成一个 h</b>，而是报区间。</td></tr>
+<tr><td>如果提高 ρ、c 的精度，k 会变准吗？</td><td>不会——ρ、c 只带 ±1.5 %，而统计＋位置已占 2–5 %。<b>瓶颈在几何与噪声，不在材料表</b>。</td></tr>
+</table>
+
+<h1>5. 结果可信吗？什么限制它？下一步做什么</h1>
+
+<div class="say">
+<b>30 秒版：</b>可信的证据有五条：五个频率给出同一个 κ（离散 0.8 %）、k 落在手册 166–172 内、平均场独立给出 m = 5.36 与同一 h 区间、Bi⊥ ≈ 2–3×10⁻⁴ 证明一维、仪器层已被量化（饱和 0 个、边界残差 2 %）。限制也很清楚：<b>没有一组通过预注册稳态判据</b>、h 受近等量相减限制、100 s 方法失效、无独立室温计。下一步按性价比是：把稳态做真 → 加室温计 → 共浴标定 → 加传感器 → 主动变 h。
+</div>
+
+<h2>5.1 五条正面证据</h2>
+
+<table class="keep">
+<tr><th style="width:5%">#</th><th style="width:30%">证据</th><th>为什么它算证据</th></tr>
+<tr><td class="num">1</td><td><b>五个独立频率给出同一个 κ</b><br>6.66–6.99×10⁻⁵，离散 <b>0.8 %</b></td><td>若模型错了（例如通道间固定相位偏置），κ 会随周期<b>系统漂移</b>。五个频率自洽是"周期模型成立"的最强证据。</td></tr>
+<tr><td class="num">2</td><td><b>与文献相符</b><br>164.5 vs 6061-T6 的 <b>166–172</b></td><td>差 −1 %（低于带下沿），在材料（±1.5 %）与位置（数 %）系统误差之内，<b>方向可解释</b>（偏置使 q 偏大 ⇒ κ 偏小）。</td></tr>
+<tr><td class="num">3</td><td><b>两条独立路径给同一量级</b><br>平均场 m = 5.36（mL = 1.454）vs <span class="mono">√(q²−q′²)</span> = 4.2–5.8</td><td>平均场只用 5 个均值、周期场只用 T1–T3 的斜率，两条路都指向 h ≈ 10。分开讲"量级一致、定量未闭合"。</td></tr>
+<tr><td class="num">4</td><td><b>一维性被证明</b><br>Bi⊥ ≈ 2–3×10⁻⁴，恒等式 <span class="mono">(md/4)² = hd/(4k)</span> 两条算路给同一个数（1.86e-4）</td><td>这是"能不能用一维方程"的<b>唯一</b>证据；而且结论对 h 极不敏感（h×100 仍 &lt; 0.02）。</td></tr>
+<tr><td class="num">5</td><td><b>仪器层已被量化</b><br>200 s 的 OPEN/P/PI 三段饱和样本均为 0；边界残差 2.0 %；扫描偏斜 −0.08 %</td><td>"边界干净"不是声明，而是有残差数字支撑；三种控制模式的对照还回答了"是不是控制器造成的"。</td></tr>
+</table>
+
+<figure>
+  <img src="../figures/f1_handbook/fig08_kappa.png" alt="图 5-1｜五个频段给出的 κ">
+  <figcaption><span class="cap"><b>图 5-1｜五个频段给出的 κ（全场最稳的数）</b></span><br>
+  蓝点是每个周期的 <span class="mono">κ = ω/(2qq′)</span>，误差棒是条件重复性标准误；绿带是由 6061-T6 的 166–172 W/(m·K) 反推的 κ 区间；蓝点线是五点平均 6.80×10⁻⁵。<br>
+  <b>看图要点：</b>① 五点几乎水平 ⇒ 不同频率给同一个扩散率；② 整体略低于绿带下沿约 1 %（换算成 k 就是 164.5 vs 166）；③ 误差棒大量重叠，所以"统计上相容"这句话有根据；④ 图上标题的 <b>span 4.9 %</b> 是五点<b>极差</b>相对均值，文中的 <b>0.8 %</b> 是五点<b>标准误</b>——两者不矛盾，一个是"最坏两点差多少"，一个是"平均值的精度"。
+  </figcaption>
+</figure>
+
+<h2>5.2 七条限制（自己先说，别等评委问）</h2>
+
+<table>
+<thead><tr><th style="width:26%">限制</th><th style="width:34%">证据</th><th>它限制了哪个结论</th></tr></thead>
+<tr><td><b>没有一组通过预注册稳态判据</b></td><td><span class="mono">qualified_periods_s = []</span>；200 s 均值 0.093 °C ✔ 但振幅 8.1 % ✗、相位 0.140 rad ✗</td><td>所有数字只能叫 <b>diagnostic</b>，只能报逐周期范围</td></tr>
+<tr><td>h 受近等量相减限制</td><td>放大因子 5.8–25.9</td><td>h 只能到"倍"；不能写 ±2</td></tr>
+<tr><td>方法有下限周期</td><td>100 s：q′ &gt; q ⇒ ν &lt; 0</td><td>不能报 100 s 的 h（但 κ 仍可用）</td></tr>
+<tr><td>无独立室温计</td><td>室温 18→26 °C ⇒ h 6.2→26.5</td><td>平均场 m 与 h</td></tr>
+<tr><td>材料常数是手册值</td><td>ρ ±1 %、c ±2 %</td><td>k 的绝对标度带 1.5 % 系统项</td></tr>
+<tr><td>位置无标准不确定度</td><td><span class="mono">position_uncertainty_m: null</span>，只有 ±1 mm 边界情景</td><td>q、q′ 的斜率（且误差相关）</td></tr>
+<tr><td>400/500 s 的 h 翻倍</td><td>16.9–18.2 vs 9.3–9.4</td><td>说明 ν 仍有频率相关／漂移相关偏差</td></tr>
+</table>
+
+<figure>
+  <img src="../figures/f1_handbook/fig14_settling.png" alt="图 5-2｜稳态判据的实际通过情况">
+  <figcaption><span class="cap"><b>图 5-2｜稳态判据：每一组都至少有一根柱子超过 1</b></span><br>
+  纵轴是"实测跨度 ÷ 允许跨度"（均值 ÷ 0.1 °C、振幅 ÷ 5 %、相位 ÷ 0.1 rad），红虚线是 1.0。<br>
+  <b>看图要点：</b>① 200 s 的均值柱是唯一低于 1 的，但振幅 1.6、相位 1.4 仍超标；② 300 s 的振幅柱高达 5 倍，说明那段波形还在明显变化；③ 这就是 <span class="mono">qualified_periods_s = []</span> 的图形解释——<b>不是"没测"，而是"测了但没有一组通过事先定的门槛"</b>。
+  </figcaption>
+</figure>
+
+<h2>5.3 下一步：按性价比排序</h2>
+
+<table class="keep">
+<tr><th style="width:5%">#</th><th style="width:29%">做什么</th><th style="width:30%">为什么它排在这里</th><th>解决哪个限制</th></tr>
+<tr><td class="num">1</td><td>把稳态窗口做真：控温房间 / 更长记录</td><td>直接换掉"全部 diagnostic"这个标签；M7 的 31 min 只有一个时间常数的几倍</td><td>未通过稳态判据（<b>总开关</b>）</td></tr>
+<tr><td class="num">2</td><td>加独立室温计（多点热电偶）</td><td>把 m、h 从"依赖 T∞ 假设"变成"可检验"</td><td>无室温计</td></tr>
+<tr><td class="num">3</td><td>六通道共浴标定</td><td>消除偏置 ⇒ 直接改善 q ⇒ κ；一次标定长期有效</td><td>通道偏置/增益</td></tr>
+<tr><td class="num">4</td><td>增加传感器密度 / 在 400–500 s 用 T1–T4</td><td>第四点能把 q′ 的斜率误差降一档 ⇒ 改善 h 的条件数</td><td>h 的条件数</td></tr>
+<tr><td class="num">5</td><td><b>主动变 h</b>（自然对流 / 强制风冷 / 保温套）</td><td>唯一能<b>验证</b> h 的实验（ν ∝ h 是可预测的），而不是换算法</td><td>h 的可信度</td></tr>
+<tr><td class="num">6</td><td>端部边界实验（埋热浴 / 加绝热帽）</td><td>判定"绝热端 vs 对流端"，关掉平均场 m 的系统误差</td><td>端部条件</td></tr>
+<tr><td class="num">7</td><td>多路同步采样</td><td>已量化、只 −0.08 % ⇒ 列出来是为了说明<b>我知道它不重要</b></td><td>扫描偏斜</td></tr>
+</table>
+
+
+<h1 class="pb">附录 A · 逐问 60 秒口述稿</h1>
+
+<h3>A-① 可测边界</h3>
+<p>我们的边界条件是<b>测出来</b>的，不是"以为给了"的。GUI 只上传计划，<b>固件</b>用同一个 <span class="mono">millis()</span> 时基跑相位累加器，生成 35 ± 5 °C 的正弦设定；PI 只反馈 <b>A0</b>（TEC 冷面），再把负命令乘冷热不对称系数 3.5、限幅 ±96，最后 H 桥用 D9/D10 单向推 TEC。关键是两级分工：<b>A0 在环内、A1–A5 只在环外测量</b>。所以 TEC 热容、焊料、接触热阻带来的 35 % 振幅损失和 0.74 rad 滞后，全都被 T1 的读数<b>测到</b>了——我们不需要给它们建任何模型，反演直接把 T1 当 Dirichlet 边界。交付到棒底的正弦，相对残差只有 <b>2 %</b>。</p>
+
+<h3>A-② 模型</h3>
+<p>取一段薄片：储 = 导进来的 − 漏出去的。Fourier 给"导"（<span class="mono">−kA∂T/∂x</span>），Newton 冷却给"漏"（<span class="mono">hPθ</span>），守恒给"存"（<span class="mono">ρcA∂θ/∂t</span>）。三行合成 <span class="mono">ρcAθt = kAθxx − hPθ</span>，除以 ρcA 得 <span class="mono">θt = κθxx − νθ</span>，其中 <b>κ = k/(ρc)</b>、<b>ν = hP/(ρcA) = 4h/(ρcd)</b>——它们是<b>商</b>，不是新常数。三项都是 W/m，κ 是 m²/s、ν 是 1/s。一维性由 <b>Bi⊥ = hd/(4k) ≈ 2×10⁻⁴</b> 保证；没有 −νθ 这一项，衰减与滞后不会错开，κ 与 h 也就分不开。</p>
+
+<h3>A-③ 两条斜率</h3>
+<p>五个传感器就是同一列波的五个位置。频率是计划里已知的，所以每个通道、每个周期只拟合三个数：均值 a、振幅 B、相位 φ。然后做两条直线：<b>ln B 对 x 的斜率是 −q</b>——取对数把指数衰减拉成直线；<b>展开后的 φ 对 x 的斜率是 −q′</b>——T3 处相位越过 −π，不 unwrap 就会错 2π。只用 T1–T3，因为噪声底约 0.04 °C，T5 振幅只剩基座的 2 %、SNR 不到 3。200 s 得到 <b>q = 15.65、q′ = 15.06 1/m</b>，即衰减长度 6.4 cm、相位长度 6.6 cm。</p>
+
+<h3>A-④ k 与 h</h3>
+<p>两条斜率反解输运系数：<b>κ = ω/(2qq′)</b>、<b>ν = κ(q²−q′²)</b>；再乘回材料与几何：<b>k = κρc</b>、<b>h = νρc·(d/4)</b>——h 乘的是 A/P 不是 P/A。五个频率给出 κ 从 6.66 到 6.99×10⁻⁵，离散 0.8 %，平均 <b>k = 164.5 W/(m·K)</b>，报 <b>165 ± 5</b>：条件误差 2–5 %、材料带 1.5 %，位置与偏置是主要系统项。h 得 <b>9.3–18.2 W/(m²·K)</b>，只能报到"倍"，因为 ν 是两个近等量之差，放大因子 6–26。</p>
+
+<h3>A-⑤ 可信度</h3>
+<p>可信度建立在一件事上：<b>五个独立频率给出同一个扩散率</b>，离散 0.8 %；换算成 k 落在 6061-T6 的 166–172 之内（164.5，差 −1 %）；平均场 cosh 拟合独立给出 m = 5.36，与 <span class="mono">√(q²−q′²)</span> 一致；Bi⊥ 小到 2×10⁻⁴。限制也很明确：<b>没有一组通过我们事先定的稳态判据</b>，所以全部标 diagnostic；h 受近等量相减限制；100 s 时 q′ &gt; q 导致 ν &lt; 0，那段判为方法失效。下一步优先三件事：把窗口做真（控温或更长记录）、加独立室温计、六通道共浴标定；之后主动变 h 才是验证 h 的实验。</p>
+
+
+<h1>附录 B · 英文问答卡（每题 2–3 句，可直接念）</h1>
+
+<table>
+<thead><tr><th style="width:22%">Question</th><th>Answer</th></tr></thead>
+<tr><td>① How do the six pieces create a <i>measurable</i> boundary?</td><td>"The firmware owns the time base: one <span class="mono">millis()</span> clock drives both the phase accumulator and the samples, so the setpoint <span class="mono">Ta + Tb·sin(ωt)</span> and the logged temperatures share one clock. PI closes the loop on <b>A0</b>, the TEC cold face, while T1–T5 are measured only. That split is the point: the boundary we use is the <b>measured</b> T1, so the ceramic, solder and contact resistance — which cost 65 % of the amplitude and add 0.74 rad of lag — never have to be modelled."</td></tr>
+<tr><td>② How do conservation of energy and Fourier's law give the rod model?</td><td>"Take a slice: stored = conducted in minus conducted out minus side loss, giving <span class="mono">ρcA θt = kA θxx − hPθ</span>, with every term in W/m. Dividing by ρcA gives <span class="mono">θt = κ θxx − ν θ</span>, where κ = k/(ρc) [m²/s] and ν = hP/(ρcA) = 4h/(ρcd) [1/s]. One-dimensionality is checked rather than assumed: Bi⊥ = hd/(4k) ≈ 2×10⁻⁴."</td></tr>
+<tr><td>③ How do the measurements give the slopes q and q′?</td><td>"Each sensor in each period is fitted with a three-parameter sinusoid at the <b>known</b> frequency, giving a mean, an amplitude and a phase. The slope of log-amplitude against distance is −q; the slope of the unwrapped phase against distance is −q′. We keep T1–T3 only, because the noise floor is about 0.04 °C and T5 retains 2 % of the base amplitude."</td></tr>
+<tr><td>④ How do the slopes give k and h, with units and uncertainties?</td><td>"κ = ω/(2qq′), ν = κ(q²−q′²); then k = κρc [W/(m·K)] and h = νρc(d/4) [W/(m²·K)]. Five periods give k = 164.5 W/(m·K) — conditional fit error 2–5 %, material band 1.5 % — so we quote 165 ± 5 and compare with 166–172. h is 9–18 W/(m²·K): a factor-of-two statement only, because ν is a difference of two nearly equal numbers, with an amplification factor of 6–26."</td></tr>
+<tr><td>⑤ Are the results credible, what limits them, and what next?</td><td>"Five independent frequencies agree on κ to 0.8 %, which is the strongest evidence that the periodic model applies, and k lands inside the handbook band. But no window passed our pre-registered stationarity tolerances, so every number is diagnostic, and 100 s fails outright. Next: a genuinely settled window, an independent room thermometer, and a common-bath calibration — then vary h on purpose, because that is the only experiment that tests h instead of re-analysing it."</td></tr>
+</table>
+
+
+<h1>附录 C · 数字清单与文件地图</h1>
+
+<h2>C.1 十二个必须记牢的数</h2>
+
+<table class="keep">
+<tr><th style="width:34%">量</th><th style="width:26%">值</th><th>用在哪</th></tr>
+<tr><td>几何：x、L、d</td><td class="num">0–191.5 mm · 271.5 mm · 12.77 mm</td><td>斜率的分母；d/4 = 3.1925e−3 m</td></tr>
+<tr><td>ρc</td><td class="num">2.4192×10⁶ J/(m³K)</td><td>κ→k、ν→h 的换算</td></tr>
+<tr><td>κ（五点平均）</td><td class="num">6.80×10⁻⁵ m²/s</td><td>全场最稳的量，离散 0.8 %</td></tr>
+<tr><td>k</td><td class="num">164.5 → 报 165 ± 5 W/(m·K)</td><td>vs 6061-T6 的 166–172</td></tr>
+<tr><td>ν</td><td class="num">1.20×10⁻³ 1/s（200/300 s）</td><td>→ h = 9.3–9.4</td></tr>
+<tr><td>h</td><td class="num">9.3–18.2 W/(m²K)</td><td>只报量级；自然对流 ≈ 10</td></tr>
+<tr><td>m（平均场）</td><td class="num">5.356 1/m（mL = 1.454）</td><td>1/m = 18.7 cm；交叉检查</td></tr>
+<tr><td>q、q′（200 s）</td><td class="num">15.65 · 15.06 1/m</td><td>1/q = 6.4 cm、1/q′ = 6.6 cm</td></tr>
+<tr><td>Bi⊥</td><td class="num">1.9–3.5×10⁻⁴</td><td>"一维成立"的唯一证据</td></tr>
+<tr><td>边界损失（A0→T1）</td><td class="num">4.80 → 1.69 °C（35 %）· 滞后 0.74 rad</td><td>"为什么不用 A0 当边界"</td></tr>
+<tr><td>条件数（ν 的放大因子）</td><td class="num">5.8–25.9</td><td>"为什么 h 不可信"</td></tr>
+<tr><td>稳态判据</td><td class="num">0.1 °C / 5 % / 0.1 rad；<b>0 组通过</b></td><td>"为什么全部 diagnostic"</td></tr>
+</table>
+
+<h2>C.2 文件地图</h2>
+
+<table class="keep">
+<tr><th style="width:10%">问题</th><th style="width:36%">数据 / 结果</th><th>代码与文档</th></tr>
+<tr><td>①</td><td class="mono">data/raw/*.csv<br>*.serial.log · *_plan_*.json</td><td class="mono">arduino/.../{module_08_rod_controller.ino, angstrom_core.h}<br>python/rod_acquisition_gui.py · config/sensor_map.json</td></tr>
+<tr><td>②</td><td>—（推导）</td><td class="mono">docs/f1_derivation_kappa_nu.html<br>→ F1_derivation_kappa_nu_Huang.pdf<br>docs/assessments/a4_finite_length_biot.md</td></tr>
+<tr><td>③</td><td class="mono">five_period_review/m08_pi_p*_analysis.json</td><td class="mono">python/analysis/angstrom_fit.py<br>python/analysis/five_period_review.py</td></tr>
+<tr><td>④</td><td class="mono">transport_note/m08_transport_parameters.json</td><td class="mono">python/analysis/transport_note.py</td></tr>
+<tr><td>⑤</td><td class="mono">m08_pi_five_period_summary.json<br>m08_scan_timing_sensitivity.json</td><td class="mono">docs/q10_steady_state_derivation.html<br>docs/f1_oral_answers.html</td></tr>
+</table>
+
+<div class="n"><b>这一页的用法：</b>上台前只看 C.1 的十二个数与附录 B 的五段英文；被追问细节再翻第 1–5 节的"追问预案"表。<b>任何数字报出来都要带来源文件名</b>——这是本项目的规矩，也是评分人最容易验证的东西。</div>
+
+</body>
+</html>
+
