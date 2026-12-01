@@ -257,7 +257,7 @@ NOTES[1] = ("XAVIER  ·  0:00–0:30  ·  slide 1 (cover)", [
     "questions. How easily does heat move along the rod? How quickly does heat "
     "leave its surface?",
     "We heated and cooled one end over and over, then measured how the "
-    "temperature signal changed along the rod. This is the Ångström method.",
+    "temperature signal changed along the rod. This is the Angstrom method.",
 ])
 
 NOTES[2] = ("XAVIER  ·  0:30–1:40  ·  slide 2 (boundary)", [
@@ -290,23 +290,24 @@ NOTES[3] = ("XAVIER  ·  1:40–2:45  ·  slide 3 (energy balance)", [
     "watts per meter.",
 ])
 
-NOTES[4] = ("XAVIER  ·  2:45–3:50  ·  slide 4 (measured)", [
-    "Here is what we measured when we repeated the signal every two hundred "
-    "seconds. The top panel shows the request and the TEC: the controller follows "
-    "it closely. The bottom panel shows the same five cycles at the five rod "
-    "sensors.",
-    "[POINT — the top panel, then trace one peak across the bottom panel.]",
-    "Follow one peak from T1 outward. The peaks get smaller, and they come later. "
-    "T1 is closest to the TEC, T5 is farthest away, and by T5 the swing is down to "
-    "about two percent of what T1 sees.",
-    "We analyzed the last five complete cycles. This run came closest to our "
-    "stability targets, but the size and the timing of the peaks still drift from "
-    "cycle to cycle. So everything I show is a diagnostic estimate, not a "
-    "certified result.",
+NOTES[4] = ("XAVIER  ·  2:45–3:55  ·  slide 4 (measured)", [
+    "Here is the same record folded into one two-hundred-second period: five "
+    "cycles averaged, every curve centred on its own mean, so the decay is "
+    "visible instead of hidden by the four-degree offset between sensors.",
+    "[POINT — T1's peak, then follow the dots marching to the right.]",
+    "From T1 outward the swing drops from one point seven degrees to a tenth of a "
+    "degree, and the peak arrives later at every sensor — ninety seconds later by "
+    "T5.",
+    "[POINT — the table on the right.]",
+    "Swing is half the peak-to-peak amplitude — one point six nine is a size, not "
+    "a temperature. Two numbers: the swing halves every four point four "
+    "centimetres, and each sensor adds about twenty-three seconds.",
+    "This run came closest to our stability targets, but size and timing still "
+    "drift, so every number here is diagnostic.",
     ">> HAND-OFF TO RICKY: \"Ricky will turn these curves into numbers.\"",
 ])
 
-NOTES[5] = ("RICKY  ·  3:50–5:20  ·  slide 5 (two slopes)", [
+NOTES[5] = ("RICKY  ·  3:55–5:20  ·  slide 5 (two slopes)", [
     "Thanks, Xavier. We start by fitting a smooth wave to each temperature curve. "
     "The fit gives two numbers: the amplitude, which is how big the swing is, and "
     "the phase, which is where the peak falls in the cycle. T1 is our starting "
@@ -481,7 +482,7 @@ def slide_cover():
         spacing=1.06)
     box(s, MARGIN + 0.02, 5.26, 0.90, 0.045, fill=RGBColor(0xE9, 0x71, 0x32))
     txt(s, MARGIN, 5.50, 9.9, 0.70,
-        "An Ångström-method experiment: conductivity from amplitude decay,\n"
+        "An Angstrom-method experiment: conductivity from amplitude decay,\n"
         "side-loss coefficient from phase lag", 17, RGBColor(0xCF, 0xE3, 0xF0),
         spacing=1.25)
     txt(s, MARGIN, 6.62, 11.9, 0.26,
@@ -550,18 +551,33 @@ def slide_balance():
 
 def slide_measured():
     s = new_slide()
-    heading(s, "Measured Temperature Along the Rod",
-            "Amplitudes shrink and peaks arrive later, sensor by sensor.")
-    figure(s, FIG / "f1_handbook/fig02_waveforms_200s.png", MARGIN, 1.78, 8.05, 4.30)
-    x = 8.95
-    kpi(s, x, 1.86, 3.72, 1.10, "1.69 → 0.10 °C", "T1 → T5 at 200 s:\namplitude at the two ends",
-        vsize=19)
-    kpi(s, x, 3.10, 3.72, 1.10, "2 %", "of the T1 amplitude\nstill present at T5", vsize=24)
-    txt(s, x, 4.22, 3.72, 1.50,
-        "Noise floor from the five fits: 0.034–0.043 °C. T4/T5 sit on it, so "
-        "only T1–T3 enter the transport fit.", 11.5, GREY, spacing=1.25)
-    takeaway(s, "Five cycles, 0.5 s sampling: the amplitude ladder is q, the "
-                "peak delay is q′, both visible before any fitting.")
+    heading(s, "What the Sensors Recorded",
+            "Every sensor sees a smaller swing that arrives later — both changes "
+            "are big enough to measure.")
+    figure(s, FIG / "ppt/fig04_one_cycle.png", MARGIN, 1.80, 7.62, 4.05)
+    x = 8.52
+    txt(s, x, 1.84, 4.14, 0.50,
+        "Swing = half the peak-to-peak amplitude of the fitted 200 s sinusoid. "
+        "Delay = peak time after T1.", 9.5, GREY, spacing=1.2)
+    table(s, x, 2.36, 4.14,
+          [["Sensor", "Swing (°C)", "% of T1", "Delay (s)"],
+           ["T1", "1.69", "100 %", "0"],
+           ["T2", "0.92", "54 %", "18"],
+           ["T3", "0.42", "25 %", "43"],
+           ["T4", "0.20", "12 %", "66"],
+           ["T5", "0.10", "6 %", "92"]],
+          [0.24, 0.30, 0.20, 0.26], row_h=0.335, size=10.5,
+          aligns=[PP_ALIGN.LEFT, PP_ALIGN.RIGHT, PP_ALIGN.RIGHT, PP_ALIGN.RIGHT])
+    txt(s, x, 4.48, 4.14, 0.26, "TWO NUMBERS TO REMEMBER", 9, GREY, bold=True)
+    txt(s, x, 4.76, 4.14, 0.78,
+        "Swing halves about every 4.4 cm.\nEach sensor adds about 23 s of delay.",
+        12.5, NAVY, bold=True, spacing=1.35)
+    txt(s, x, 5.42, 4.14, 0.62,
+        "Noise floor 0.034–0.043 °C — T4/T5 sit on it, so only T1–T3 enter the "
+        "transport fit.", 9.5, GREY, spacing=1.2)
+    takeaway(s, "Both effects are visible before any fitting: the swing halves "
+                "about every 4.4 cm, and each sensor adds ≈23 s. Those two facts "
+                "become q and q′.")
     chrome(s, 4)
     notes_script(s, *NOTES[4])
 
@@ -720,7 +736,7 @@ def slide_sensors():
 
 def slide_derivation():
     s = new_slide()
-    heading(s, "Ångström Solution and Phase Convention",
+    heading(s, "Angstrom Solution and Phase Convention",
             "One complex root s = q + iq′ carries both observables.")
     txt(s, MARGIN, 1.86, 6.30, 0.34, "θ = θ_{0} e^{iωt − s x},   s = q + i q′", 18, INK)
     rule(s, MARGIN, 2.30, 6.30)
@@ -747,7 +763,7 @@ def slide_derivation():
         "Positive lag = ψ_{1} − ψ_{i}: a downstream peak is later, never "
         "earlier.\n"
         "Fitting without unwrapping destroys q′ — the most common error in "
-        "Ångström analysis.", 11.5, INK, spacing=1.25, space_after=6)
+        "Angstrom analysis.", 11.5, INK, spacing=1.25, space_after=6)
     takeaway(s, "ω supplies the second equation; a steady state (ω = 0) would "
                 "leave only ν/κ — the Q10 argument in one line.")
     chrome(s, 10)
@@ -824,7 +840,7 @@ def main():
 
     cp = prs.core_properties
     cp.title = "Measuring Heat Transport in an Aluminum Rod"
-    cp.subject = ("Ångström-method experiment: thermal conductivity from amplitude "
+    cp.subject = ("Angstrom-method experiment: thermal conductivity from amplitude "
                   "decay, side-loss coefficient from phase lag")
     cp.author = "Ricky Huang; Yanheng (Xavier) Zhu"
     cp.keywords = "PHYS 39A, Module 8, Angstrom method, thermal conductivity"

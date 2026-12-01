@@ -88,7 +88,7 @@ direction); `mL` and `ε_T(x)` test whether *the far end can be ignored* (axial 
 conclusions must be written separately**, never merged into a single "the rod is one-dimensional".
 
 **Why a steady-state experiment cannot separate `k` from `h`:** the fit yields only one combination,
-`m² = hP/(kA)`. The Ångström periodic experiment in Module 8 supplies the second independent measurement
+`m² = hP/(kA)`. The Angstrom periodic experiment in Module 8 supplies the second independent measurement
 needed to separate `k` and `h`.
 
 ## 2. A4: Finite-Rod Model And Validity Checks (individual, 10 marks)
