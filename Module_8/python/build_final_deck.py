@@ -271,8 +271,8 @@ NOTES[2] = ("XAVIER  ·  0:30–1:40  ·  slide 2 (boundary)", [
     "Here is the split that matters: the controller only looks at the TEC, and the "
     "five rod sensors are measured but never fed back. So the boundary the model "
     "receives is the T1 we actually measured — about a third of the requested "
-    "swing survives the interface, and it arrives about three quarters of a radian "
-    "late. We measure that loss; we never model it.",
+    "amplitude survives the interface, and it arrives about three quarters of a "
+    "radian late. We measure that loss; we never model it.",
 ])
 
 NOTES[3] = ("XAVIER  ·  1:40–2:45  ·  slide 3 (energy balance)", [
@@ -295,13 +295,14 @@ NOTES[4] = ("XAVIER  ·  2:45–3:55  ·  slide 4 (measured)", [
     "cycles averaged, every curve centred on its own mean, so the decay is "
     "visible instead of hidden by the four-degree offset between sensors.",
     "[POINT — T1's peak, then follow the dots marching to the right.]",
-    "From T1 outward the swing drops from one point seven degrees to a tenth of a "
-    "degree, and the peak arrives later at every sensor — ninety seconds later by "
-    "T5.",
+    "From T1 outward the amplitude drops from one point seven degrees to a tenth "
+    "of a degree, and the peak arrives later at every sensor — ninety seconds "
+    "later by T5.",
     "[POINT — the table on the right.]",
-    "Swing is half the peak-to-peak amplitude — one point six nine is a size, not "
-    "a temperature. Two numbers: the swing halves every four point four "
-    "centimetres, and each sensor adds about twenty-three seconds.",
+    "Amplitude here means from the middle of the wave to its peak, not peak to "
+    "peak — so one point six nine is a size, not a temperature. Two numbers: "
+    "the amplitude halves every four point four centimetres, and each sensor "
+    "adds about twenty-three seconds.",
     "This run came closest to our stability targets, but size and timing still "
     "drift, so every number here is diagnostic.",
     ">> HAND-OFF TO RICKY: \"Ricky will turn these curves into numbers.\"",
@@ -309,7 +310,8 @@ NOTES[4] = ("XAVIER  ·  2:45–3:55  ·  slide 4 (measured)", [
 
 NOTES[5] = ("RICKY  ·  3:55–5:20  ·  slide 5 (two slopes)", [
     "Thanks, Xavier. We start by fitting a smooth wave to each temperature curve. "
-    "The fit gives two numbers: the amplitude, which is how big the swing is, and "
+    "The fit gives two numbers: the amplitude, which is how far the wave rises "
+    "above its own mean, and "
     "the phase, which is where the peak falls in the cycle. T1 is our starting "
     "point for both.",
     "[POINT — the top row, then the bottom row. Stay in the 200 s column.]",
@@ -552,15 +554,15 @@ def slide_balance():
 def slide_measured():
     s = new_slide()
     heading(s, "What the Sensors Recorded",
-            "Every sensor sees a smaller swing that arrives later — both changes "
+            "Every sensor sees a smaller amplitude that arrives later — both changes "
             "are big enough to measure.")
     figure(s, FIG / "ppt/fig04_one_cycle.png", MARGIN, 1.80, 7.62, 4.05)
     x = 8.52
     txt(s, x, 1.84, 4.14, 0.50,
-        "Swing = half the peak-to-peak amplitude of the fitted 200 s sinusoid. "
-        "Delay = peak time after T1.", 9.5, GREY, spacing=1.2)
+        "Amplitude = how far the fitted 200 s wave rises above its own mean, i.e. "
+        "half the peak-to-peak. Delay = peak time after T1.", 9.5, GREY, spacing=1.2)
     table(s, x, 2.36, 4.14,
-          [["Sensor", "Swing (°C)", "% of T1", "Delay (s)"],
+          [["Sensor", "Amplitude (°C)", "% of T1", "Delay (s)"],
            ["T1", "1.69", "100 %", "0"],
            ["T2", "0.92", "54 %", "18"],
            ["T3", "0.42", "25 %", "43"],
@@ -570,12 +572,12 @@ def slide_measured():
           aligns=[PP_ALIGN.LEFT, PP_ALIGN.RIGHT, PP_ALIGN.RIGHT, PP_ALIGN.RIGHT])
     txt(s, x, 4.48, 4.14, 0.26, "TWO NUMBERS TO REMEMBER", 9, GREY, bold=True)
     txt(s, x, 4.76, 4.14, 0.78,
-        "Swing halves about every 4.4 cm.\nEach sensor adds about 23 s of delay.",
+        "Amplitude halves about every 4.4 cm.\nEach sensor adds about 23 s of delay.",
         12.5, NAVY, bold=True, spacing=1.35)
     txt(s, x, 5.42, 4.14, 0.62,
         "Noise floor 0.034–0.043 °C — T4/T5 sit on it, so only T1–T3 enter the "
         "transport fit.", 9.5, GREY, spacing=1.2)
-    takeaway(s, "Both effects are visible before any fitting: the swing halves "
+    takeaway(s, "Both effects are visible before any fitting: the amplitude halves "
                 "about every 4.4 cm, and each sensor adds ≈23 s. Those two facts "
                 "become q and q′.")
     chrome(s, 4)

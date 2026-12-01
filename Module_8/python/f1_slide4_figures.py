@@ -134,7 +134,7 @@ def main():
         ax.text(PERIOD + 5, placed[ch], LABEL[ch], color=COLOURS[ch], fontsize=9.6,
                 fontweight="bold", ha="left", va="center", zorder=6)
 
-    ax.annotate("swing %.2f °C" % FITS["rod1_C"]["amplitude_C"],
+    ax.annotate("amplitude %.2f °C" % FITS["rod1_C"]["amplitude_C"],
                 xy=(tp1, FITS["rod1_C"]["amplitude_C"]), xytext=(tp1 + 16, 2.20),
                 color=NAVY, fontsize=8.6,
                 arrowprops=dict(arrowstyle="-", color=NAVY, lw=.6, alpha=.55))
@@ -145,8 +145,9 @@ def main():
     ax.set_yticks([-2, -1, 0, 1, 2])
     ax.set_xlabel("time within one 200 s period (s)")
     ax.set_ylabel("sensor $T_i$ minus its own mean (°C)")
-    ax.set_title("Five cycles folded into one period; every curve is centred on "
-                 "its own mean", fontsize=8.8, color="#44576A", loc="left")
+    ax.set_title("Five cycles folded into one period; every curve is centred on its own mean\n"
+                 "so the height above zero is the amplitude", fontsize=8.4,
+                 color="#44576A", loc="left")
     fig.savefig(OUT / "fig04_one_cycle.png")
     plt.close(fig)
     print("wrote", OUT / "fig04_one_cycle.png")
