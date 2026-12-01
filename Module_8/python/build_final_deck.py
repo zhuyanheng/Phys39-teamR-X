@@ -225,12 +225,203 @@ def figure(slide, path, x, y, max_w, max_h, align="center", border=True,
     return pic
 
 
-def notes(slide, text):
-    slide.notes_slide.notes_text_frame.text = text
+def notes_script(slide, header, paras):
+    """Speaker notes: bold header (speaker + timing), then one paragraph per cue."""
+    tf = slide.notes_slide.notes_text_frame
+    tf.text = ""
+    p0 = tf.paragraphs[0]
+    run = p0.add_run()
+    run.text = header
+    run.font.bold = True
+    run.font.size = Pt(11)
+    p0.space_after = Pt(6)
+    for text in paras:
+        p = tf.add_paragraph()
+        r = p.add_run()
+        r.text = text
+        r.font.size = Pt(11)
+        p.space_after = Pt(5)
 
 
 def new_slide():
     return prs.slides.add_slide(BLANK)
+
+
+# --------------------------------------------------------------- speaker notes
+# The full speaking script, one entry per slide.  Header = speaker + timing;
+# each paragraph is one cue.  Stage directions are in square brackets.
+NOTES = {}
+
+NOTES[1] = ("XAVIER  ·  0:00–0:30  ·  slide 1 (cover)", [
+    "Hi, I'm Xavier, and this is Ricky. We used an aluminum rod to ask two "
+    "questions. How easily does heat move along the rod? How quickly does heat "
+    "leave its surface?",
+    "We heated and cooled one end over and over, then measured how the "
+    "temperature signal changed along the rod. This is the Ångström method.",
+])
+
+NOTES[2] = ("XAVIER  ·  0:30–1:40  ·  slide 2 (boundary)", [
+    "The Python program sends a repeating temperature target to the Arduino, and "
+    "records the readings. The Arduino compares that target with the thermistor "
+    "on the TEC — the module that heats and cools the rod.",
+    "[POINT — the TEC on the left of the diagram, then along the rod.]",
+    "The PI controller uses the error right now and the error added up over time, "
+    "and sets the power from both. The H-bridge sets the direction — heat or cool "
+    "— and the PWM signal sets how hard it drives.",
+    "Here is the split that matters: the controller only looks at the TEC, and the "
+    "five rod sensors are measured but never fed back. So the boundary the model "
+    "receives is the T1 we actually measured — about a third of the requested "
+    "swing survives the interface, and it arrives about three quarters of a radian "
+    "late. We measure that loss; we never model it.",
+])
+
+NOTES[3] = ("XAVIER  ·  1:40–2:45  ·  slide 3 (energy balance)", [
+    "One piece of notation first: theta is the temperature above room temperature. "
+    "Every equation on this slide is written in theta.",
+    "[POINT — the short piece of rod, then the equations on the right.]",
+    "Take this short piece of rod. Heat comes in from the left, some leaves "
+    "through the right, and some leaves through the side. Whatever is left changes "
+    "the temperature of the piece. Fourier's law tells us how heat flows along the "
+    "rod. Newton's law of cooling tells us how fast it leaks from the surface: "
+    "faster when the surface is further above room temperature.",
+    "Putting those together gives the balance on the right, and dividing by rho c A "
+    "gives the line underneath. Kappa is how fast temperature changes spread along "
+    "the rod. Nu is how fast the rod loses heat through the side. Every term is "
+    "watts per meter.",
+])
+
+NOTES[4] = ("XAVIER  ·  2:45–3:50  ·  slide 4 (measured)", [
+    "Here is what we measured when we repeated the signal every two hundred "
+    "seconds. The top panel shows the request and the TEC: the controller follows "
+    "it closely. The bottom panel shows the same five cycles at the five rod "
+    "sensors.",
+    "[POINT — the top panel, then trace one peak across the bottom panel.]",
+    "Follow one peak from T1 outward. The peaks get smaller, and they come later. "
+    "T1 is closest to the TEC, T5 is farthest away, and by T5 the swing is down to "
+    "about two percent of what T1 sees.",
+    "We analyzed the last five complete cycles. This run came closest to our "
+    "stability targets, but the size and the timing of the peaks still drift from "
+    "cycle to cycle. So everything I show is a diagnostic estimate, not a "
+    "certified result.",
+    ">> HAND-OFF TO RICKY: \"Ricky will turn these curves into numbers.\"",
+])
+
+NOTES[5] = ("RICKY  ·  3:50–5:20  ·  slide 5 (two slopes)", [
+    "Thanks, Xavier. We start by fitting a smooth wave to each temperature curve. "
+    "The fit gives two numbers: the amplitude, which is how big the swing is, and "
+    "the phase, which is where the peak falls in the cycle. T1 is our starting "
+    "point for both.",
+    "[POINT — the top row, then the bottom row. Stay in the 200 s column.]",
+    "The top row is amplitude on a log scale against distance. The points fall "
+    "close to a straight line, and the line drops because the signal gets smaller. "
+    "The size of that drop is q.",
+    "The bottom row is the phase: further down the rod the peak comes later, so the "
+    "phase falls, and we keep it continuous past minus pi. The slope's size is q "
+    "prime. The axis counts the phase itself, which is negative, so the printed "
+    "number carries a minus sign.",
+    "We used T1 through T3. By T4 and T5 the signal is on the noise floor. These "
+    "two lines show where the slopes come from. For the numbers we report, we use "
+    "a fit that includes the end of the rod.",
+])
+
+NOTES[6] = ("RICKY  ·  5:20–6:30  ·  slide 6 (k and h)", [
+    "[POINT — the equations, then the last two rows of the table.]",
+    "With the drive frequency and the two slopes we can get both properties. "
+    "Divide the angular frequency by twice the product of q and q prime: that is "
+    "kappa, the thermal diffusivity. Multiply kappa by the difference between q "
+    "squared and q prime squared: that is nu, the side-loss rate.",
+    "The frequency is doing real work here. A steady-state run would only give us "
+    "the ratio of the two properties. The frequency is what turns one equation "
+    "into two.",
+    "Then density and specific heat turn kappa into k, and the same values plus "
+    "the rod's shape turn nu into h.",
+    "For the two-hundred-second run, k comes out at about one hundred sixty-one, "
+    "plus or minus four, and h at about nine point four, plus or minus four point "
+    "two. Those bars cover only what we could propagate analytically, not a full "
+    "uncertainty budget.",
+])
+NOTES[7] = ("RICKY  ·  6:30–7:55  ·  slide 7 (checks)", [
+    "Before we trust that number, we checked three things.",
+    "[POINT — the three numbers across the top, then the Biot plot.]",
+    "First, the time domain. We drove the model with the measured T1 and compared "
+    "it with T2 and T3. Across all five cycles the difference is about four "
+    "hundredths of a degree. That is the same data we fitted, so it is a "
+    "consistency check, not an independent test.",
+    "Second, the end of the rod. Using the finite end instead of an infinite rod "
+    "changes the predicted wave by at most about a third of a percent at the first "
+    "three sensors.",
+    "Third, the cross-section. The Biot number is about two times ten to the minus "
+    "four, against a threshold of one tenth, so one temperature per cross-section "
+    "is safe.",
+    "One more check: using the average temperature along the rod instead of the "
+    "oscillating part gives a higher loss estimate at two hundred seconds. That "
+    "route depends on how we fix room temperature, so it stays a cross-check, not "
+    "the answer.",
+    ">> HAND-OFF TO XAVIER: \"Xavier will show how the five periods compare.\"",
+])
+
+NOTES[8] = ("XAVIER  ·  7:55–9:25  ·  slide 8 (results)", [
+    "[POINT — the highlighted 200 s row, then down the k column, then the h column.]",
+    "We ran five periods, from one hundred to five hundred seconds. The "
+    "conductivity stays close — one hundred sixty-one to one hundred sixty-nine, "
+    "about one percent across five independent frequencies — and that overlaps the "
+    "reference range for this alloy.",
+    "The side-loss estimates are looser: nine to eighteen, same order as the "
+    "reference ten. At one hundred seconds the loss rate even changed sign when we "
+    "changed how we handled the drift, so we quote no h there.",
+    "So what do we claim? Heat travels with k of about one hundred sixty-five, plus "
+    "or minus five watts per meter-kelvin. Heat leaves the side with h of order "
+    "ten, which we can only defend to a factor of two, because h lives in the "
+    "difference between q squared and q prime squared.",
+    "All five runs missed at least one of our stability checks, so these are "
+    "diagnostic numbers. Next we would repeat the two-hundred and five-hundred "
+    "second runs, measure room temperature independently, and see how well h "
+    "repeats.",
+    ">> CLOSE: \"Thank you.\"  (then Q&A — see notes on slides 9–11)",
+])
+
+NOTES[9] = ("Q&A  ·  XAVIER owns this slide  ·  instrument and PI", [
+    "Use this slide only if asked about the hardware or the controller. Do not "
+    "present it.",
+    "Loop: the PI controller closes on A0, the TEC cold face. T1 to T5 are measured "
+    "and never fed back — that is why the boundary is a measurement, not a setpoint.",
+    "The 200 s run used 35 ± 5 °C, Kp = 50 PWM/°C, Ki = 0.3 PWM/(°C·s), PWM limit "
+    "96 of 255, 10–45 °C operating window, T1 < 56 °C, 2 s heartbeat.",
+    "If asked why we skipped the common-bath calibration: all six probes sat in one "
+    "bath, so their offsets are common-mode and cancel in amplitude ratios and in "
+    "phase differences — the two quantities the fit uses. Gains are not covered by "
+    "that argument and stay in the uncertainty budget.",
+])
+
+NOTES[10] = ("Q&A  ·  RICKY owns this slide  ·  derivation and phase", [
+    "Use this slide only if asked to derive the two relations, or about the phase "
+    "sign convention.",
+    "Start from theta = theta0 exp(i omega t - s x) with s = q + i q'. Substitute: "
+    "i omega = kappa s squared - nu. Compare imaginary parts: omega = 2 kappa q q'. "
+    "Compare real parts: nu = kappa (q squared - q' squared).",
+    "Phase convention: T_i = T-mean + B_i cos(omega t + psi_i); unwrap psi across "
+    "the positions; a positive lag means a later downstream peak.",
+    "One-line answer to 'why not steady state': the frequency supplies the second "
+    "equation. At omega = 0 the phase slope vanishes and only nu/kappa survives.",
+    "Finite tip: F(x)/F(0) = cosh[s(L - x)] / cosh(sL); using it instead of the "
+    "semi-infinite form moves the reported quantities by 0.2–0.35 % at T1–T3.",
+])
+
+NOTES[11] = ("Q&A  ·  RICKY (Xavier on the geometry bound)  ·  settling", [
+    "Use this slide only if asked how settled the runs were, or about uncertainty.",
+    "Headline: no window passed our pre-registered tolerances, so every number is "
+    "diagnostic. 200 s came closest: the mean span passes at 0.093 °C, but the "
+    "amplitude span (8.1 %) and the phase span (0.140 rad) do not.",
+    "Uncertainty layers: conditional repeatability (kappa 2–5 %, nu 40–78 %); "
+    "frequency-to-frequency scatter 0.8 %; then systematics — sensor position, "
+    "channel offset, drift, end condition, scan skew (−0.08 %), material "
+    "properties (±1.5 %).",
+    "Geometry: a ±1 mm bound per ruler gap moves k by about ±5 % at 200 s.",
+    "100 s is the method limit, not a result: q' > q implies nu < 0, which no "
+    "passive side loss can produce.",
+])
+
+
 
 
 
@@ -296,9 +487,7 @@ def slide_cover():
     txt(s, MARGIN, 6.62, 11.9, 0.26,
         "Ricky Huang   ·   Yanheng (Xavier) Zhu        2026-11-30", 11,
         RGBColor(0x8F, 0xA9, 0xBD))
-    notes(s, "Opening: one sinusoidal boundary, five sensors, two slopes, two "
-             "material properties. We report k to about 5 % and h only to a "
-             "factor of two, and we say why on slide 11.")
+    notes_script(s, *NOTES[1])
 
 
 def slide_boundary():
@@ -325,9 +514,7 @@ def slide_boundary():
     takeaway(s, "Boundary condition = measured T1(t).  Control error stays out "
                 "of the physics.")
     chrome(s, 2)
-    notes(s, "Say the split explicitly: A0 is inside the loop, T1 is outside it. "
-             "Because the boundary is measured, we never model the TEC stack — "
-             "that is why 35 % loss and 0.74 rad of lag are harmless.")
+    notes_script(s, *NOTES[2])
 
 
 def slide_balance():
@@ -358,8 +545,7 @@ def slide_balance():
     takeaway(s, "The lateral term −νθ is what splits decay from lag — without it "
                 "κ and h could not be separated.")
     chrome(s, 3)
-    notes(s, "Derive on the board: slice, Fourier, Newton, divide by rho c A. "
-             "Emphasise units: both sides W/m, kappa m2/s, nu 1/s.")
+    notes_script(s, *NOTES[3])
 
 
 def slide_measured():
@@ -377,8 +563,7 @@ def slide_measured():
     takeaway(s, "Five cycles, 0.5 s sampling: the amplitude ladder is q, the "
                 "peak delay is q′, both visible before any fitting.")
     chrome(s, 4)
-    notes(s, "Point at the ladder: 4.80 requested, 1.69 at T1, 0.10 at T5. Then "
-             "at the shifting peaks: this is the phase lag that becomes q-prime.")
+    notes_script(s, *NOTES[4])
 
 
 
@@ -400,9 +585,7 @@ def slide_slopes():
     takeaway(s, "q and q′ are the real and imaginary parts of one complex root, "
                 "s = q + iq′ — not two independent experiments.")
     chrome(s, 5)
-    notes(s, "Two panels: log B versus x gives q, phase versus x gives q-prime. "
-             "Mention the 1.2 % difference between the two-stage and finite-tip "
-             "q values if asked.")
+    notes_script(s, *NOTES[5])
 
 
 def slide_kh():
@@ -438,8 +621,7 @@ def slide_kh():
     takeaway(s, "h needs A/P = d/4, not P/A — and it is a factor-of-two "
                 "statement, never “h = 14 ± 2”.")
     chrome(s, 6)
-    notes(s, "Write the four lines, then point at the table: k is tight, h is "
-             "not. Preview slide 8 for why.")
+    notes_script(s, *NOTES[6])
 
 
 
@@ -474,8 +656,7 @@ def slide_checks():
     takeaway(s, "One-dimensionality is checked, not assumed — and it does not "
                 "depend on knowing h well.")
     chrome(s, 7)
-    notes(s, "These three answer 'how do you know the model is right?'. Biot is "
-             "the only check that justifies writing A, P and k as constants.")
+    notes_script(s, *NOTES[7])
 
 
 def slide_results():
@@ -504,8 +685,7 @@ def slide_results():
     takeaway(s, "Five frequencies agreeing on κ is the evidence that the periodic "
                 "model applies; the h spread is conditioning, not scatter.")
     chrome(s, 8)
-    notes(s, "Be blunt: k is a result, h is an order of magnitude. Then hand over "
-             "to the uncertainty slide.")
+    notes_script(s, *NOTES[8])
 
 
 
@@ -534,8 +714,7 @@ def slide_sensors():
     takeaway(s, "The skip is stated as a limitation, not hidden behind a table "
                 "we never filled in.")
     chrome(s, 9)
-    notes(s, "This slide replaces the old placeholder. Say plainly what was "
-             "skipped, why it is defensible, and what it does not cover.")
+    notes_script(s, *NOTES[9])
 
 
 
@@ -572,9 +751,7 @@ def slide_derivation():
     takeaway(s, "ω supplies the second equation; a steady state (ω = 0) would "
                 "leave only ν/κ — the Q10 argument in one line.")
     chrome(s, 10)
-    notes(s, "Derive s squared, split real and imaginary parts, then hand the "
-             "phase convention over: unwrap first, positive lag means a later "
-             "peak.")
+    notes_script(s, *NOTES[10])
 
 
 def slide_settling():
@@ -628,8 +805,7 @@ def slide_settling():
     takeaway(s, "We report cycle-to-cycle ranges, not a confidence interval — and "
                 "the 100 s failure is part of the result.")
     chrome(s, 11)
-    notes(s, "Do not apologise for this slide. It is the strongest evidence that "
-             "we know what our numbers can and cannot support.")
+    notes_script(s, *NOTES[11])
 
 
 

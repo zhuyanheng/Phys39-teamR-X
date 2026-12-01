@@ -70,3 +70,22 @@ and single-run text styling are expected there.
 | `../output/deck_preview/Phys39A_Final_Presentation_Final_preview.pdf` | same proofs as one PDF |
 | `../figures/ppt/{cover_hero,apparatus_map,slice_deck}.png` | deck-specific artwork |
 
+## Rebuilding the speaking script
+
+The deck is the single source of truth. Every slide carries its speaker notes
+in Presenter-View form: a bold header (`SPEAKER · timing · slide n label`) and
+then one paragraph per cue, with stage directions in square brackets and
+hand-offs marked `>>`. `build_script_docx.py` reads those notes and prints them
+as a rehearsal script in the team's own styles (`Title`, `Heading 1`,
+`Delivery`, `Stage Direction`, `Rehearsal Note`), so the printable script can
+never drift from the deck. The original hand-written script is only used as a
+style template and is never modified.
+
+```sh
+.venv/bin/python Module_8/python/build_script_docx.py
+# -> output/Phys39A_Final_Presentation_Script_v2.docx
+```
+
+Slides 1–8 carry the 9:25 talk (1,106 words, 111–123 wpm per slide); slides
+9–11 carry Q&A answers, each headed with its owner.
+
