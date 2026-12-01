@@ -44,3 +44,29 @@ The five-question note has one new figure (boundary chain plus the A0→T5 ampli
     Module_8/docs/f1_five_questions.html \
     Module_8/output/pdf/F1_five_questions_Huang.pdf
 ```
+
+## Building the final presentation deck
+
+The 11-slide 16:9 deck is generated from a single script, so the styling stays
+consistent and the numbers stay tied to the frozen analyses:
+
+```sh
+.venv/bin/python Module_8/python/ppt_assets.py        # cover art, apparatus strip, slice sketch
+.venv/bin/python Module_8/python/build_final_deck.py  # -> output/Phys39A_Final_Presentation_Final.pptx
+.venv/bin/python Module_8/python/preview_deck.py      # -> output/deck_preview/*.png + preview.pdf
+```
+
+`build_final_deck.py` holds the whole design system (navy `#0F3D5C`, ink, red for
+failures, green for passing checks, Arial + Times New Roman italic for Greek
+symbols, sub/superscripts via the `^{}`/`_{}` markup, footer provenance on every
+slide). `preview_deck.py` redraws each slide with matplotlib so the layout can be
+checked without PowerPoint; it is a proof, not a renderer — flattened subscripts
+and single-run text styling are expected there.
+
+| Output | What it is |
+| --- | --- |
+| `../output/Phys39A_Final_Presentation_Final.pptx` | the deliverable (11 slides, speaker notes on every slide) |
+| `../output/deck_preview/*.png` | per-slide layout proof |
+| `../output/deck_preview/Phys39A_Final_Presentation_Final_preview.pdf` | same proofs as one PDF |
+| `../figures/ppt/{cover_hero,apparatus_map,slice_deck}.png` | deck-specific artwork |
+
