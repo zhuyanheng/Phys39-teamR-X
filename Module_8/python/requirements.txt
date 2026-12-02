@@ -5,3 +5,5 @@ matplotlib>=3.7
 numpy>=1.24
 python-pptx>=1.0   # build_final_deck.py / preview_deck.py (final presentation)
 pymupdf>=1.24      # build_doc_pdf.py checks and page-count verification
+pypdf>=5
+reportlab>=4

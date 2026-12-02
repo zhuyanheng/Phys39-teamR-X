@@ -3,9 +3,10 @@
 *A final thermal-transport analysis for Phys 39, Module 8 (the Angstrom method)*
 
 PHYS 39A · Team R&X · Ricky Huang and Yanheng (Xavier) Zhu · 2026-11-30
-Built from frozen commit **{{COMMIT}}**. Every number below is read from
-`Module_8/data/processed/` at that commit; no value in this document was produced
-by a separate analysis written for the write-up.
+
+Repository: https://github.com/zhuyanheng/Phys39-teamR-X
+
+Analysis commit: **{{COMMIT}}**
 
 # 1. Result in brief
 
@@ -15,24 +16,23 @@ amplitude and the growth of the phase lag to separate two properties of the rod:
 
 | quantity | value | how it compares |
 | --- | --- | --- |
-| thermal diffusivity κ | 6.80 × 10⁻⁵ m²/s | five periods agree to 0.8 % (spread 4.9 %) |
-| **thermal conductivity k** | **164.5 ± 5 W/(m·K)** | 6061-T6 handbook band 166–172 |
-| side-loss rate ν | 0.8–2.4 × 10⁻³ s⁻¹ | — |
+| thermal diffusivity κ | 6.80 × 10⁻⁵ m²/s (mean) | range across five periods is 4.9 % of the mean |
+| **thermal conductivity k** | **164.5 W/(m·K)** (mean) | five estimates span 161.2–169.2 W/(m·K), partially overlapping the 6061-T6 reference range of 166–172 W/(m·K) |
+| side-loss rate ν | 1.20–2.35 × 10⁻³ s⁻¹ | four positive estimates |
 | **side coefficient h** | **9.3–18.2 W/(m²·K)** | order of natural convection (≈ 10); resolvable only to a factor of two |
 
-The conductivity is a result. The side coefficient is an order of magnitude: h is
-carried by the difference q² − q′², which is a near-cancellation, so its relative
-uncertainty is 24–78 % even though q and q′ are known to a few per cent. We say so
-explicitly rather than quoting a symmetric error bar we cannot defend.
+The conductivity is comparatively consistent across periods. The side coefficient
+is resolved only to a factor of about two. It depends on the small difference
+q² − q′², so the relative uncertainty from the quantified budget is 24–78 %.
 
 Two further statements matter for how these numbers should be read:
 
 - **No recording window passed our own pre-registered stationarity criterion.** All
   five periods are therefore *diagnostic* estimates, and we report cycle-to-cycle
   ranges instead of confidence intervals.
-- **The 100 s period fails outright**: the fitted phase slope exceeds the amplitude
-  slope, which would require the rod to gain heat from the air. We treat that as the
-  method's short-period limit on this apparatus, not as a measurement.
+- **The 100 s side-loss estimate is unreliable.** The fitted q′ exceeds q, giving
+  a negative ν in the main fit. Its sign changes when a linear drift term is added.
+  The 100 s conductivity estimate is included in the diagnostic comparison.
 
 # 2. The experiment: what makes the boundary measurable
 
@@ -42,7 +42,9 @@ A Peltier module (TEC) heats and cools the base of the rod. Two firmware-generat
 PWM channels drive an H-bridge — D9 for heating, D10 for cooling, never both at
 once. Six thermistors are read every 0.5 s: A0 on the cold face of the TEC and
 A1–A5 along the rod at x = 0, 38.5, 89.5, 140.5 and 191.5 mm (the rod is 271.5 mm
-long, 12.77 mm in diameter).
+long from T1 to the tip, 12.77 mm in diameter). Before the experiment, the six
+installed probes read within 1 °C of one another. We skipped a separate water-bath
+calibration on the instructor's advice and applied no per-channel correction.
 
 The division of labour is the point of the instrument:
 
@@ -54,16 +56,13 @@ The division of labour is the point of the instrument:
 Consequently the boundary condition used by the model is *the T1 we measured*, not
 the setpoint we requested. That matters because the request does not survive the
 interface: with a requested amplitude of 5.0 °C at 200 s, the TEC delivered 4.80 °C
-and T1 saw only 1.69 °C, a factor 0.352, arriving 0.74 rad (23.5 s) late. Those
-losses are the ceramic, solder and contact resistance between the TEC and the rod.
-Because T1 is measured, none of that has to be modelled; it is a measured input,
-and the control loop's own error never enters the physics.
+and T1 saw only 1.69 °C, a factor 0.352, arriving 0.74 rad (23.5 s) late. The
+attenuation and lag include the thermal response of the TEC-to-rod interface.
+Using measured T1 accounts for that response in the model boundary.
 
-The firmware holds the time base: the phase accumulator that generates the setpoint
-and the timestamps of the samples share one `millis()` clock. This removes a whole
-class of errors — with two clocks, any drift between them would appear as a common
-phase ramp across all sensors, and a phase ramp is exactly what the analysis
-interprets as a physical phase slope.
+The setpoint phase accumulator and sample timestamps share the Arduino's
+`millis()` clock. This keeps the forcing and temperature records on one time base.
+The separate effect of the sensor scan timing is assessed in §6.
 
 > Cue: the six-channel record, the sensor map and the run description are frozen in
 > `Module_8/data/processed/five_period_review/`; each analysis JSON stores the SHA-256
@@ -77,16 +76,15 @@ Consider a slice between x and x + dx, with cross-section A = πd²/4, perimeter
 P = πd, and θ = T − T_room. Fourier's law gives the axial flux, Newton's law of
 cooling gives the side loss, and conservation of energy gives
 
-$$ ρ c A ∂θ/∂t = k A ∂²θ/∂x² − h P θ  ★ $$
+$$ ρ c A ∂θ/∂t = k A ∂²θ/∂x² − h P θ  [W/m] $$
 
 Dividing by ρcA leaves two coefficients — quotients, not new material constants:
 
 $$ ∂θ/∂t = κ ∂²θ/∂x² − ν θ, κ = k/(ρc) [m²/s], ν = hP/(ρcA) = 4h/(ρc d) [1/s] $$
 
-Every term is W/m; κ is a diffusivity and ν a rate. The lateral term −νθ is what
-makes the method work: without it the wave would decay at a rate fixed by ω/κ alone
-and k could not be separated from h. With it, a single complex root carries two
-numbers. Substituting θ ∝ exp(iωt − sx) with s = q + iq′:
+In the normalized equation each term has units K/s. Amplitude decay and phase lag
+constrain different combinations of κ and ν. Substituting θ ∝ exp(iωt − sx) with
+s = q + iq′ gives
 
 $$ iω = κ s² − ν  →  ω = 2κ q q′  and  ν = κ (q² − q′²),  so  m² ≡ ν/κ = q² − q′² $$
 
@@ -94,7 +92,7 @@ The amplitude decays as exp(−qx) and the phase lags as q′x. **q and q′ are
 and imaginary parts of the same root**, which is why one set of temperature records
 yields two independent equations.
 
-Three assumptions are checked rather than assumed. (i) One-dimensional conduction
+Two geometric assumptions are checked, and the material parameters are treated as constant. (i) One-dimensional conduction
 across the section requires a small transverse Biot number, Bi⊥ = h(A/P)/k = hd/(4k);
 we obtain 1.9 × 10⁻⁴, about 500 times below the 0.1 threshold, and the identity
 m²(d/4)² = hd/(4k) reproduces the same number from the fitted m. (ii) The axial
@@ -114,57 +112,81 @@ that fall 0, 18, 43, 66 and 92 s after T1's peak. In other words the amplitude h
 about every 4.4 cm and each sensor adds about 23 s of lag — both facts are visible
 in the raw record before any fitting.
 
-![Amplitude on a log scale gives q; the unwrapped phase gives q′. Left column 200 s, right column 500 s — the two ends of the usable period range.](../../Module_8/figures/f1_handbook/fig04_spatial_fit.png)
+![Amplitude on a log scale and unwrapped phase give the slope magnitudes q and q′. The 200 s worked example is on the left and the 500 s run is on the right.](../../Module_8/figures/f1_handbook/fig04_spatial_fit.png)
 
 Two straight lines complete the measurement. The slope of ln B against x is −q; the
 slope of the unwrapped phase against x is −q′. The phase must be unwrapped first:
-from T1 to T3 the phase accumulates 4.2 rad at 100 s, so the raw arctangent jumps by
-2π and an unwrap error would destroy q′ rather than shift it. Only T1–T3 enter the
-fit: the single-sinusoid residuals are 0.034–0.043 °C for all five sensors, and at
+the 100 s wrapped phases cross the ±π branch between T1 and T2. The unwrapped
+T1-to-T3 lag is 1.93 rad. Only T1–T3 enter the fit. In the 200 s example the
+single-sinusoid residuals are 0.034–0.043 °C across the rod sensors, and at
 T4/T5 the oscillation has fallen to 12 % and 6 % of T1's amplitude, so those points
 measure noise as much as signal.
 
 | period (s) | q (m⁻¹) | q′ (m⁻¹) | κ (10⁻⁵ m²/s) | ν (10⁻³ s⁻¹) | k (W/(m·K)) | h (W/(m²·K)) |
 | --- | --- | --- | --- | --- | --- | --- |
-| 100 | 21.26 | 21.89 | 6.75 ± 0.13 | invalid (q′ > q) | 163.3 ± 3.8 | — |
-| 200 | 15.65 | 15.06 | 6.66 ± 0.14 | 1.21 ± 0.49 | 161.2 ± 3.9 | 9.4 ± 4.2 |
-| 300 | 12.75 | 12.04 | 6.83 ± 0.34 | 1.20 ± 0.93 | 165.1 ± 8.4 | 9.3 ± 7.3 |
-| 400 | 11.42 | 9.84 | 6.99 ± 0.19 | 2.35 ± 0.57 | 169.2 ± 5.1 | 18.2 ± 4.4 |
-| 500 | 10.52 | 8.85 | 6.75 ± 0.30 | 2.18 ± 0.58 | 163.4 ± 7.6 | 16.9 ± 4.5 |
+| 100 | 21.26 ± 0.42 | 21.89 ± 0.21 | 6.75 ± 0.13 | −1.84 ± 1.54 (unphysical) | 163.3 ± 3.8 | — |
+| 200 | 15.65 ± 0.14 | 15.06 ± 0.24 | 6.66 ± 0.14 | 1.21 ± 0.49 | 161.2 ± 3.9 | 9.4 ± 4.2 |
+| 300 | 12.75 ± 0.40 | 12.04 ± 0.42 | 6.83 ± 0.34 | 1.20 ± 0.93 | 165.1 ± 8.4 | 9.3 ± 7.3 |
+| 400 | 11.42 ± 0.11 | 9.84 ± 0.30 | 6.99 ± 0.19 | 2.35 ± 0.57 | 169.2 ± 5.1 | 18.2 ± 4.4 |
+| 500 | 10.52 ± 0.11 | 8.85 ± 0.39 | 6.75 ± 0.30 | 2.18 ± 0.58 | 163.4 ± 7.6 | 16.9 ± 4.5 |
 | **mean** | — | — | **6.80** | — | **164.5 ± 3.0 (spread)** | 9.3–18.2 |
 
-The ± on the rows is the conditional repeatability of the fit (cycle-to-cycle), not
-a total uncertainty; the mean row's ± 3.0 is the standard deviation of the five k
-values, which is a spread and not an uncertainty either. The values of q and q′ in
-the table come from the finite-length fit described below; the semi-infinite fit
-used to draw the straight lines gives 15.46 and 15.07 m⁻¹ at 200 s, a 1.2 %
-difference that changes κ by 0.2 %.
+The q and q′ bars are conditional standard errors estimated from the five cycle
+fits. The κ and ν bars propagate the conditional covariance of those slopes.
+The k bar also includes density and specific heat. The h bar additionally includes
+diameter and the stated scan-skew scenario. Position sensitivity is reported
+separately. The mean row's 3.0 W/(m·K) is the standard deviation across five k
+estimates. The table uses the finite-tip fit. The straight-line semi-infinite fit
+gives 15.46 and 15.07 m⁻¹ at 200 s, changing κ by 1.17 %. Comparing finite and
+semi-infinite responses with the same complex-response fitting objective changes
+κ by 0.22 %.
 
 # 5. From the slopes to k and h, with uncertainty
 
-The conversion is four lines of algebra: κ = ω/(2qq′), ν = κ(q² − q′²), then
-k = ρcκ and h = νρc(A/P) = νρc(d/4). The material values are handbook values for
-6061-T6, ρ = 2700 ± 27 kg/m³ and c = 896 ± 18 J/(kg·K), so ρc = 2.4192 × 10⁶ J/(m³·K)
-and every 10⁻⁵ m²/s of κ is worth 24.2 W/(m·K) of k. Note that h multiplies A/P,
-not P/A: reversing it would move h by the factor (P/A)² ≈ 10⁵.
+The conversions are κ = ω/(2qq′), ν = κ(q² − q′²), k = ρcκ and
+h = νρc(A/P). The table traces the 200 s case from inputs to results. The
+previous table gives the corresponding results for all five drive periods.
 
-![κ from five independent frequencies. The green band is the diffusivity implied by the 6061-T6 conductivity band 166–172 W/(m·K).](../../Module_8/figures/f1_handbook/fig08_kappa.png)
+| Quantity | 200 s worked example | Uncertainty and source |
+| --- | --- | --- |
+| Driving period τ | 200 s | Firmware setting. Also used 100, 300, 400 and 500 s. |
+| Angular frequency ω | 0.031416 rad/s | 2π/τ. In order across the five runs: 0.062832, 0.031416, 0.020944, 0.015708, 0.012566 rad/s. |
+| T1–T5 positions | 0, 38.5, 89.5, 140.5, 191.5 mm | Module 7 ruler measurements. ±1 mm per gap in sensitivity calculation. |
+| T1-to-tip length L | 271.5 mm | Same ruler measurements, with cumulative gap errors. |
+| Diameter d | 12.77 mm | Caliper resolution used as a ±0.01 mm bound. |
+| Area A | 1.281 × 10⁻⁴ m² | πd²/4. Diameter bound implies approximately ±0.16 %. |
+| Perimeter P | 4.012 × 10⁻² m | πd. Diameter bound implies approximately ±0.08 %. |
+| Density ρ | 2700 kg/m³ | 6061-T6 handbook input. Assumed bound ±27 kg/m³. |
+| Specific heat c | 896 J/(kg·K) | 6061-T6 handbook input. Assumed bound ±18 J/(kg·K). |
+| Spatial coefficients q, q′ | 15.65 ± 0.14, 15.06 ± 0.24 m⁻¹ | Finite-tip fit. Conditional cycle-fit standard errors. |
+| Diffusivity κ and loss rate ν | (6.66 ± 0.14) × 10⁻⁵ m²/s, (1.21 ± 0.49) × 10⁻³ s⁻¹ | Propagated slope covariance. |
+| Conductivity k and side coefficient h | 161.2 ± 3.9 W/(m·K), 9.4 ± 4.2 W/(m²·K) | Propagated budget below. |
+
+The Module 7 rod instrument record and the Module 8 transport conversion note
+document these inputs. The latter records the 166–172 W/(m·K) comparison band and
+cites Lienhard and Lienhard's *A Heat Transfer Textbook*, Table A.1. The course
+uses approximately 10 W/(m²·K) as a provisional comparison for this rod in air.
+
+![κ from five drive frequencies. The green band is the diffusivity implied by the 6061-T6 conductivity band 166–172 W/(m·K).](../../Module_8/figures/f1_handbook/fig08_kappa.png)
 
 Three things can be said about the uncertainty, and they should not be added into a
 single number:
 
 | layer | what we have | size |
 | --- | --- | --- |
-| conditional repeatability | per-period fit standard errors and cycle-to-cycle spread | κ 1.9–5.0 %, ν 40–78 %, h 24–78 % |
+| quantified per-period uncertainty | cycle-fit covariance. Material inputs, geometry terms and scan skew enter as described above | κ 1.9–5.0 %, positive ν 24–78 %, h 24–78 % |
 | frequency-to-frequency scatter | five periods, standard error of the mean | 0.8 % for κ (range 4.9 %) |
 | systematics (dominant) | position, channel offset, drift, end condition, material values | bounded, mostly not converted to a standard uncertainty |
 
-The five periods are not independent samples — they share the same sensors, the same
-geometry and the same room — so the 0.8 % scatter is not a total uncertainty. The
-quoted result is therefore **k = 164.5 W/(m·K), conditional fit error 2–5 %,
-material-property band ±1.5 %, dominant systematics bounded but not standardised**,
-which we round to **165 ± 5 W/(m·K)** and compare with the handbook band 166–172.
-Our value sits 0.9 % below the lower edge.
+The five estimates share the same instruments and geometry. We report
+**k = 164.5 W/(m·K)** as a diagnostic mean, with a **3.0 W/(m·K)** standard
+deviation across periods. The approximate 0.8 % standard error computed across
+the five κ estimates describes their scatter. The geometry sensitivity uses
+32 combinations of ±1 mm ruler-gap errors. For the 200 s run it gives
+153.6–169.0 W/(m·K) for k, about ±5 % around the fitted estimate. The density,
+specific heat and diameter bounds are divided by √3 for propagation. Temperature
+drift, gain error and model discrepancy remain as systematic limitations.
+The mean k lies 0.9 % below the lower edge of the reference band.
 
 For h the honest statement is different. The quantity that carries h is
 q² − q′², and at 200 s that difference is 18 m⁻² against individual terms of 245 and
@@ -177,22 +199,21 @@ rather than reporting a mean with a symmetric bar.
 
 # 6. Are the results credible? What limits them
 
-Three checks test the model before any number is quoted.
+Three checks show how well the model describes the 200 s run.
 
 **Time domain.** The finite-tip solution is driven with the measured T1 first
 harmonic and the measured mean of each sensor, then compared sample by sample with
-T2 and T3 over the whole window. The residual is 0.043 °C at both sensors, which
-equals the single-sinusoid fit residual there (0.0428 and 0.0429 °C): the model has
-left nothing systematic behind. This is a consistency check, not an independent
-test — the same data were used to fit q and q′, and we state that rather than let the
-word "check" imply more.
+T2 and T3 over the five-cycle window. The RMS residual is 0.043 °C at each sensor.
+In the last cycle, the model runs about 0.06–0.07 °C warmer on average. The comparison
+tests how well the model describes the same measurements used to fit q and q′.
+
+![200 s PI run. Measured and reconstructed T2 and T3 temperatures and their residuals over the five fitted cycles. The last cycle is shaded.](../../Module_8/figures/f1_handbook/fig18_reconstruction.png)
 
 **Finite length.** Replacing the insulated-end solution with the semi-infinite one
 changes the predicted complex response by 0 % at T1, 0.063 % at T2 and 0.35 % at T3
-(our tolerance is 5 %). The oscillation has decayed to about 6 % of its base value
-by T5, so the far end cannot influence the sensors we fit. This is a sensitivity
-test on the end condition, not a measurement of it: we never determined whether the
-real tip is adiabatic or convective.
+(our tolerance is 5 %). For 200 s, m = √(ν/κ) = 4.27 m⁻¹ and mL = 1.16.
+The complex-response comparison shows that the end correction is small at the
+fitted sensors for this period. The physical end condition was not measured.
 
 **Transverse Biot.** Bi⊥ = hd/(4k) = 1.9 × 10⁻⁴, from both h·d/(4k) and the
 equivalent m²(d/4)². A value three orders of magnitude below 0.1 means the radial
@@ -220,52 +241,59 @@ What limits the conclusions, in order of importance:
 - **Sensor position.** The coordinates come from a ruler with ±1 mm per gap; the
   slope fits depend on x directly, and the errors are correlated because a shift of
   the T1 origin moves all sensors. A ±1 mm bound scenario moves k by about ±5 %.
-- **Channel offsets.** No common-bath calibration was performed, so offsets are
-  assumed common-mode (they cancel in amplitude ratios and phase differences) but
-  gains are not bounded by that argument.
+- **Channel offsets and gains.** Each sensor's fitted mean absorbs a constant
+  additive offset in its time trace. Differences in sensor gain and thermal
+  contact still affect the amplitude comparison and were not quantified.
 - **Room temperature.** The mean-profile route needs an assumed T_room; the periodic
   route does not, which is why we trust κ from the periodic fit and use the
   mean-profile fit only as a cross-check. At 200 s the mean profile gives
-  m = 4.90 m⁻¹ (m² = 24.0 m⁻²) against ν/κ = 18.2 m⁻² from the periodic fit: same
-  order, 32 % apart, not closed.
-- **The 100 s period is outside the method's range.** There q′ > q, so ν < 0, which
-  no passive side loss can produce; substituting a linear baseline for the drift
-  flips ν back to +0.8 × 10⁻³ s⁻¹, which confirms the failure is a bias and not a
-  discovery. Scan timing (0.17 s of channel skew) is *not* a limit: correcting it
-  changes κ by 0.08 %.
+  m² = 24.0 m⁻² using the initial TEC reading as an ambient proxy, compared with
+  ν/κ = 18.2 m⁻² from the periodic fit. The earlier Module 7 stationary-fin fit
+  gives m² = 46.0 m⁻². Its ambient was fitted and the record did not pass the
+  strict stationarity criteria. Both comparisons are diagnostic.
+- **100 s drift sensitivity.** The main fit gives ν = −1.84 × 10⁻³ s⁻¹. Adding a
+  linear baseline changes it to +0.24 × 10⁻³ s⁻¹. The change in sign shows that the
+  side-loss result is sensitive to how drift is handled. Applying the separate
+  0.17 s scan-skew scenario changes 200 s κ by 0.08 %.
 
-What would be done next, in the order we would spend effort: hold the record longer
-or stabilise the room to make a window that passes the gate; add an independent room
-thermometer; run a common-bath calibration of the six channels; add a sensor so that
-T1–T4 can carry a four-point fit at long periods; and then vary h deliberately
-(natural versus forced convection, or a radiation shield) because that is the only
-experiment that *tests* h rather than re-analysing it.
+Together, the transport estimates and the reconstructed temperature traces
+support the picture of heat conducted along the rod and lost from its surface
+to the air. Periodic heating and cooling produce a wave-like temperature pattern
+with smaller oscillations and later peaks farther along the rod. The data
+constrain k more consistently than h.
+
+We would first repeat the 200 s run with a longer record and an independent room
+thermometer, then check whether the mean, amplitude and phase settle. A common-bath
+calibration and stronger downstream signals would improve the sensor comparison.
+Varying the airflow would test how the inferred h responds to a change in convection.
 
 # 7. Reproduction and AI assistance
 
-Every figure and number in this document comes from the following commands, run from
-the repository root at the commit cited on the first page:
+Run the following commands from the repository root at the commit cited on the
+first page, using the Python environment documented in `Module_8/docs/README.md`:
 
 ```
 python Module_8/python/analysis/five_period_review.py    # q, q', kappa, nu per period
 python Module_8/python/analysis/transport_note.py        # k, h, drift, conditioning
-python Module_8/python/analysis/angstrom_fit.py --help   # single-record CLI
+python Module_8/python/analysis/f1_handbook_figures.py
+python Module_8/python/f1_five_questions_figures.py
+python Module_8/python/f1_slide4_figures.py
+python Module_8/python/derivation_figures.py
 ```
 
 The first two write `Module_8/data/processed/five_period_review/*_analysis.json` and
 `Module_8/data/processed/transport_note/m08_transport_parameters.json`, which are the
-files this text was built from. Each analysis JSON records the SHA-256 of the raw
-prefix it read, so a reader can verify that the input has not changed. The figures
-are regenerated by `f1_handbook_figures.py`, `f1_five_questions_figures.py`,
-`f1_slide4_figures.py` and `derivation_figures.py`; the slides and the printable notes
-by `build_final_deck.py` and `build_doc_pdf.py`.
+files used for the reported values. Each analysis JSON records the SHA-256 of the
+raw prefix it read. Raw six-channel records are in `Module_8/data/raw/`. The
+independent comparison uses
+`Module_7/data/processed/module_07_rod_20261104_095908_593628_selected_stationary.json`.
+The remaining commands regenerate the report's figures.
 
 **AI assistance.** An AI coding assistant was used to draft analysis scripts, figure
-code, the slide deck and this write-up, always against data files that were already
-frozen. Every number quoted here was re-read from those files at build time rather
-than typed from memory, and the analytical choices — sinusoidal fitting at a fixed
-frequency, T1–T3 only, the finite-tip model, the three-layer uncertainty split, the
-decision to label every result diagnostic — were made and checked by the authors.
+code, the slide deck and this write-up using recorded experimental data. The
+reported results were checked against the processed files. The analysis uses a
+fixed drive frequency, T1–T3, a finite-tip fit and a separate accounting of
+uncertainty and systematic effects. All five results are diagnostic.
 The assistant did not generate or alter any measurement.
 
 > Scope of this document: it is self-contained. All quantities are defined here, all

@@ -8,17 +8,19 @@ bullets, pipe tables, images with captions, $$ display equations, inline
 in the same visual language as the other Module 8 notes, then prints it with
 headless Chrome.
 
-Every {{COMMIT}} placeholder is replaced with the short hash of HEAD (and a
+Every {{COMMIT}} placeholder is replaced with the full hash of HEAD (and a
 "+dirty" marker if the tree is not clean), so the PDF always cites the commit it
 was built from.
 """
 from __future__ import annotations
 
+import argparse
 import html
+import io
 import pathlib
 import re
 import subprocess
-import sys
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MD = ROOT / "docs/assessments/final_thermal_transport_analysis.md"
@@ -32,7 +34,7 @@ body { font-family: "PingFang SC","Hiragino Sans GB","Arial Unicode MS",sans-ser
        font-size: 9.6pt; line-height: 1.55; color: #1a1a1a; margin: 0; }
 h1 { font-size: 16pt; margin: 0 0 6pt; color: #0f3d5c; letter-spacing: .2pt;
      page-break-after: avoid; }
-h1.pb { page-break-before: always; margin-top: 14pt; }
+h1.pb { margin-top: 14pt; }
 h2 { font-size: 12pt; margin: 13pt 0 4pt; padding-bottom: 2pt;
      border-bottom: 1.1pt solid #0f3d5c; color: #0f3d5c; page-break-after: avoid; }
 h3 { font-size: 10.2pt; margin: 9pt 0 3pt; color: #14506e; page-break-after: avoid; }
@@ -73,7 +75,7 @@ figcaption { font-size: 8.4pt; color: #333; margin-top: 3pt; text-align: left;
 
 def commit_stamp() -> str:
     try:
-        h = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short=8", "HEAD"],
+        h = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"],
                            capture_output=True, text=True, check=True).stdout.strip()
         dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain"],
                                capture_output=True, text=True, check=True).stdout.strip()
@@ -210,6 +212,10 @@ def convert(md_text: str) -> str:
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=pathlib.Path, default=PDF)
+    args = parser.parse_args()
+    output = args.output.resolve()
     md_text = MD.read_text(encoding="utf-8")
     stamp = commit_stamp()
     md_text = md_text.replace("{{COMMIT}}", stamp)
@@ -217,32 +223,38 @@ def main():
     html_doc = ("<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">"
                 "<title>F1 thermal-transport analysis</title><style>%s</style>"
                 "</head><body>\n%s\n</body></html>" % (CSS, body))
-    tmp = ROOT / "Module_8/output/pdf/_writeup.html"
-    tmp.parent.mkdir(parents=True, exist_ok=True)
-    tmp.write_text(html_doc, encoding="utf-8")
-    PDF.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([CHROME, "--headless", "--disable-gpu", "--no-pdf-header-footer",
-                    "--print-to-pdf=%s" % PDF, "--virtual-time-budget=8000",
-                    tmp.as_uri()], capture_output=True, text=True, check=True)
-    stamp_footer(PDF, stamp)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="f1-writeup-") as directory:
+        tmp = pathlib.Path(directory) / "writeup.html"
+        tmp.write_text(html_doc, encoding="utf-8")
+        subprocess.run(
+            [CHROME, "--headless", "--disable-gpu", "--no-pdf-header-footer",
+             "--user-data-dir=%s/profile" % directory,
+             "--print-to-pdf=%s" % output, "--virtual-time-budget=8000", tmp.as_uri()],
+            capture_output=True, text=True, check=True)
+    stamp_footer(output, stamp)
     print("commit:", stamp)
-    print("wrote", PDF, "(%.1f kB)" % (PDF.stat().st_size / 1024))
+    print("wrote", output, "(%.1f kB)" % (output.stat().st_size / 1024))
 
 
 def stamp_footer(pdf: pathlib.Path, stamp: str):
     """Every page carries the frozen commit and a page number."""
-    import pymupdf
-    doc = pymupdf.open(str(pdf))
-    n = doc.page_count
-    for i, page in enumerate(doc, start=1):
-        y = page.rect.height - 22
-        page.insert_text((page.rect.x0 + 40, y),
-                         "PHYS 39A · Team R&X · F1 write-up · commit %s" % stamp,
-                         fontsize=7.2, fontname="helv", color=(.45, .45, .45))
-        page.insert_text((page.rect.x1 - 78, y), "%d / %d" % (i, n),
-                         fontsize=7.2, fontname="helv", color=(.45, .45, .45))
-    doc.saveIncr()
-    doc.close()
+    from pypdf import PdfReader, PdfWriter
+    from reportlab.pdfgen.canvas import Canvas
+
+    writer = PdfWriter(clone_from=io.BytesIO(pdf.read_bytes()))
+    for number, page in enumerate(writer.pages, start=1):
+        width, height = map(float, (page.mediabox.width, page.mediabox.height))
+        overlay = io.BytesIO()
+        canvas = Canvas(overlay, pagesize=(width, height))
+        canvas.setFont("Helvetica", 7.2)
+        canvas.setFillGray(.45)
+        canvas.drawString(40, 22, f"PHYS 39A · Team R&X · F1 write-up · commit {stamp}")
+        canvas.drawRightString(width - 40, 22, f"{number} / {len(writer.pages)}")
+        canvas.save()
+        overlay.seek(0)
+        page.merge_page(PdfReader(overlay).pages[0])
+    writer.write(pdf)
 
 
 if __name__ == "__main__":

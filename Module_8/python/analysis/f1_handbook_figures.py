@@ -16,6 +16,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch
 
+from angstrom_fit import finite_response
+
 ROOT = Path(__file__).resolve().parents[3]
 M = ROOT / "Module_8"
 PROC = M / "data/processed"
@@ -170,18 +172,20 @@ def fig04():
         ax.semilogy(np.array(X) * 100, B, "o", ms=3.6, color=C["blue"], label="all five sensors")
         ax.semilogy(np.array(X)[:3] * 100, B[:3], "s", ms=4.4, mfc="none", color=C["orange"],
                     label="used in the fit (T1-T3)")
-        ax.semilogy(xs * 100, B[0] * np.exp(-q * xs), color=C["orange"], lw=1.0, ls="--")
+        ax.semilogy(xs * 100, np.exp(sf["log_amplitude_intercept"] - q * xs),
+                    color=C["orange"], lw=1.0, ls="--")
         ax.set_ylabel(r"amplitude $B_i$ (°C)")
-        ax.set_title(f"{int(P)} s:   $-\\mathrm{{slope}}(\\ln B)=q={-q:.2f}$ m$^{{-1}}$", fontsize=8.6)
+        ax.set_title(f"{int(P)} s:   $-\\mathrm{{slope}}(\\ln B)=q={q:.2f}$ m$^{{-1}}$", fontsize=8.6)
         ax.legend(loc="lower left")
         ax = axes[1][col]
         ax.plot(np.array(X) * 100, ph, "o-", ms=3.6, lw=.8, color=C["teal"], label="unwrapped $\\varphi_i$")
         ax.plot(np.array(X)[:3] * 100, ph[:3], "s", ms=4.4, mfc="none", color=C["purple"],
                 label="used in the fit")
-        ax.plot(xs * 100, ph[0] - qp * xs, color=C["purple"], lw=1.0, ls="--")
+        ax.plot(xs * 100, sf["phase_intercept_rad"] - qp * xs,
+                color=C["purple"], lw=1.0, ls="--")
         ax.set_xlabel("distance from T1 (cm)")
         ax.set_ylabel(r"phase $\varphi$ (rad)")
-        ax.set_title(f"{int(P)} s:   $-\\mathrm{{slope}}(\\varphi)=q'={-qp:.2f}$ m$^{{-1}}$", fontsize=8.6)
+        ax.set_title(f"{int(P)} s:   $-\\mathrm{{slope}}(\\varphi)=q'={qp:.2f}$ m$^{{-1}}$", fontsize=8.6)
         ax.legend(loc="upper right", fontsize=6.8)
     fig.suptitle("Where q and q' come from: two straight lines through the sensor amplitudes and phases",
                  fontsize=9.2, y=1.005)
@@ -493,9 +497,46 @@ def fig17():
     save(fig, "fig17_m_degeneracy.png")
 
 
+def fig18():
+    period = 200
+    time, observed, record = read_window(period)
+    result = record["analysis"]
+    fits = result["channel_fits"]
+    fitted = result["finite_periodic_fit"]
+    length = result["geometry"]["analysis_length_m"]
+    coefficients = fits["rod1_C"]["coefficients"]
+    base_harmonic = complex(coefficients[1], -coefficients[2])
+    carrier = np.exp(2j * np.pi * time / period)
+    last_cycle = (result["complete_cycles"] - 1) * period
+    fig, axes = plt.subplots(2, 2, figsize=(6.6, 3.5), sharex="col",
+                             gridspec_kw={"height_ratios": [1.35, 1]})
+    for index, channel in enumerate(("rod2_C", "rod3_C"), start=1):
+        response = finite_response(fitted["q_per_m"], fitted["q_prime_per_m"],
+                                   length, result["positions_m"][index])
+        model = fits[channel]["mean_C"] + np.real(base_harmonic * response * carrier)
+        residual = observed[channel] - model
+        top, bottom = axes[:, index - 1]
+        top.set_title(f"T{index + 1}")
+        top.plot(time, observed[channel], color=C["blue"], lw=1, label="Measured")
+        top.plot(time, model, color=C["orange"], lw=.9, ls="--", label="Model")
+        top.legend(loc="upper left", ncol=2)
+        bottom.plot(time, residual, color=C["teal"], lw=.8)
+        bottom.axhline(0, color=C["grey"], lw=.6)
+        rms = float(np.sqrt(np.mean(residual ** 2)))
+        bottom.set_title(f"Five-cycle RMS: {rms:.3f} °C", fontsize=8.2)
+        bottom.set_xlabel("Time in analysis window (s)")
+        for ax in (top, bottom):
+            ax.axvspan(last_cycle, result["complete_cycles"] * period,
+                       color=C["orange"], alpha=.10, zorder=0)
+    axes[0, 0].set_ylabel("Temperature (°C)")
+    axes[1, 0].set_ylabel("Measured − model (°C)")
+    fig.tight_layout()
+    save(fig, "fig18_reconstruction.png")
+
+
 if __name__ == "__main__":
     for fn in (fig01, fig02, fig03, fig04, fig05, fig06, fig07, fig08, fig09, fig10,
-               fig11, fig12, fig13, fig14, fig15, fig16, fig17):
+               fig11, fig12, fig13, fig14, fig15, fig16, fig17, fig18):
         fn()
 
 

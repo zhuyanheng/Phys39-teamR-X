@@ -77,17 +77,17 @@ The course requires the write-up to be exported from
 single source and this repository ships the exporter:
 
 ```sh
-.venv/bin/python Module_8/python/build_writeup_pdf.py
-# -> output/pdf/F1_Huang_Zhu_writeup.pdf   (A4, 8 pp, 5 figures)
+.venv/bin/python Module_8/python/build_writeup_pdf.py --output /path/to/F1_Huang_Zhu_writeup.pdf
 ```
 
 `build_writeup_pdf.py` converts the markdown subset used there (headings,
 paragraphs, bullets, pipe tables, figures with captions, display equations,
 fenced code, note boxes) into a self-contained A4 HTML in the same visual
-language as the other notes, prints it with headless Chrome, and then stamps every
-page with the frozen commit and a page number. Both the write-up and the deck
-footer read the same `git rev-parse` value, which satisfies the course rule that
-the two submitted PDFs cite the same commit — rebuild both after committing.
+language as the other notes, prints it with headless Chrome, and stamps each
+page with the full current Git hash and a page number. To prepare the Moodle
+files, run the exporter from a clean checkout of the pushed analysis commit.
+Export the presentation used in class as PDF and cite that same full hash there.
+With no `--output`, the write-up is generated in `Module_8/output/pdf/`.
 
 ## Rebuilding the speaking script
 
