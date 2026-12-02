@@ -70,6 +70,25 @@ and single-run text styling are expected there.
 | `../output/deck_preview/Phys39A_Final_Presentation_Final_preview.pdf` | same proofs as one PDF |
 | `../figures/ppt/{cover_hero,apparatus_map,slice_deck}.png` | deck-specific artwork |
 
+## Building the F1 write-up
+
+The course requires the write-up to be exported from
+`docs/assessments/final_thermal_transport_analysis.md`; that markdown file is the
+single source and this repository ships the exporter:
+
+```sh
+.venv/bin/python Module_8/python/build_writeup_pdf.py
+# -> output/pdf/F1_Huang_Zhu_writeup.pdf   (A4, 8 pp, 5 figures)
+```
+
+`build_writeup_pdf.py` converts the markdown subset used there (headings,
+paragraphs, bullets, pipe tables, figures with captions, display equations,
+fenced code, note boxes) into a self-contained A4 HTML in the same visual
+language as the other notes, prints it with headless Chrome, and then stamps every
+page with the frozen commit and a page number. Both the write-up and the deck
+footer read the same `git rev-parse` value, which satisfies the course rule that
+the two submitted PDFs cite the same commit — rebuild both after committing.
+
 ## Rebuilding the speaking script
 
 The deck is the single source of truth. Every slide carries its speaker notes
