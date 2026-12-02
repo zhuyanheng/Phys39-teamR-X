@@ -10,6 +10,7 @@ Every number below is copied from the frozen analyses named in the doc;
 nothing is recomputed here.
 """
 from pathlib import Path
+import subprocess
 
 from lxml import etree
 from PIL import Image
@@ -39,7 +40,19 @@ CARD = RGBColor(0xDD, 0xE3, 0xE8)
 MUTED = RGBColor(0xF7, 0xF9, 0xFA)
 
 SERIF_GREEK = set("κνρΩωθψΔσε∂Λμ")
-PROVENANCE = "frozen analyses · Module 8 · 2026-11-30"
+def _short_commit():
+    """The commit the deck was built from, so the slides and the write-up agree."""
+    try:
+        h = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short=8", "HEAD"],
+                           capture_output=True, text=True, check=True).stdout.strip()
+        dirty = subprocess.run(["git", "-C", str(ROOT), "status", "--porcelain"],
+                               capture_output=True, text=True, check=True).stdout.strip()
+        return h + (" + uncommitted" if dirty else "")
+    except Exception:
+        return "unknown"
+
+
+PROVENANCE = "frozen analyses · commit %s · Module 8 · 2026-11-30" % _short_commit()
 
 prs = Presentation()
 prs.slide_width = Inches(SW)
