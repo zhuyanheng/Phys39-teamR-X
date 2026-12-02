@@ -215,9 +215,9 @@ The course page fetched again today has changed its S18.3 protocol: begin near
 room temperature at 300 s with initial Ua=0, Ub=50, reduce Ub if approaching the
 software cutoff, and use the selected safe amplitude unchanged at 300/200/100 s.
 The earlier +/-100, 100/200/500 s guidance is superseded for new raw trials.
-New 50-PWM plans for 300/200/100 s are in config/ and Module_8 top level.
+The 50-PWM plans for 300/200/100 s are in `Module_8/config/`.
 The existing GUI preset and older 100-PWM files are historical defaults; explicitly
-load RAW_ZERO_50PWM_300s_25min.json for the revised initial safety pilot.
+load Module_8/config/raw_zero_50pwm_300s.json for the revised initial safety pilot.
 No controller was restarted and no thermal limit was changed during this review.
 Evidence: data/processed/pilot_checks/raw_pwm_temperature_limit_review_20261111.json.
 
@@ -246,7 +246,7 @@ L=.2715 m, T1 origin physical hole 2; uncertainty values remain unknown. Do not
 require remeasurement solely because a new module began. Qualify downstream
 signals using the pilot before deciding whether repositioning is necessary.
 
-Next prepared trial: PI_35C_5C_100s_20min.json, 1200 s, Ta35/Tb5, period100,
+Next prepared trial: Module_8/config/pilot_pi_35C_5C_100s.json, 1200 s, Ta35/Tb5, period100,
 Kp50/Ki.3, ratio3.50345, cap96, anti-windup ON. This is a budgeted control/rod
 pilot with unchanged safeguards, not proof of five settled production cycles.
 No device was started while preparing these files.
@@ -258,7 +258,7 @@ No device was started while preparing these files.
 final DONE/PWM0. Last five cycles show repeatable TEC, but T3 amplitude span
 25.9%, phase span .181 rad and mean span .168 C. Retain as a pilot; no
 three-rod production interval is certified. The matching pilot_review.json
-records exact intervals, fits and raw hash. Prepared PI_35C_5C_300s_40min.json:
+records exact intervals, fits and raw hash. Prepared Module_8/config/pilot_pi_35C_5C_300s.json:
 Ta35/Tb5, Kp50/Ki.3, period300, budget2400 s, cap96, ratio3.50345, anti-windup
 on. Longer-period downstream signal and settling still require measurement.
 No hardware action was performed while preparing this plan.
@@ -283,7 +283,7 @@ session_inventory_20261116.json. No claim that all measured periods are qualifie
 ## Session plan, 2026-11-18
 
 Confirmed there are no newer runs after Nov. 16 and no 400 s PI record.
-Prepared PI_35C_5C_400s_53min20s.json (also config/production_pi_35C_5C_400s.json):
+Prepared Module_8/config/production_pi_35C_5C_400s.json:
 period400, duration3200 s / 8 cycles, Ta35/Tb5, Kp50/Ki.3, cap96,
 ratio3.50345, anti-windup ON. Temperature safeguards and confirmed geometry
 remain unchanged. This is the missing-period candidate record, not automatic
@@ -401,9 +401,8 @@ incompletely documented. No hardware commands were sent for this audit.
 
 Clarified that the missing 100 s feedforward trial is a physical Arduino/TEC
 measurement, separate from the already completed six teaching simulations.
-Created FEEDFORWARD_35C_5C_100s_5min_CHECK_ROOM.json at Module_8 root and an
-identical config/feedforward_35C_5C_100s_5min_check_room.json. Both load through
-the current v2 plan validator and have positive, unclipped PWM commands.
+Prepared `Module_8/config/feedforward_35C_5C_100s_5min_check_room.json`. The v2
+plan validator accepts its positive, unclipped PWM commands.
 
 The current course scalar formula is implemented using RAW_POS: period100,
 duration300, Ua23.3325/Ub10.09191 PWM, cap96, no feedback or cooling multiplier.
@@ -421,16 +420,15 @@ it is not automatic certification of three settled cycles.
 
 ## Prepared next physical P-only trial, 2026-11-18
 
-At operator request, prepared P_35C_5C_100s_5min.json at Module_8 root and an
-identical config/comparison_p_35C_5C_100s_5min.json. This is the physical P-only
-trial after feedforward: mode P, duration300 s, period100 s, Ta35/Tb5 C,
+The operator requested `Module_8/config/comparison_p_35C_5C_100s_5min.json`
+for the physical P-only trial after feedforward: mode P, duration300 s, period100 s, Ta35/Tb5 C,
 Kp50 PWM/C, Ki0, cap96, ratio3.503450480306341. Anti-windup is enabled but
 inactive in P mode; Ua/Ub zero placeholders are inactive. Gains match existing
 P200/PI100, geometry and firmware protections remain unchanged. Current ambient
 is unknown and must be recorded for the new run, but the P control law does not
 need it to compute its feedback command. A cold start can saturate the PWM cap;
-the plan explicitly requires retaining that evidence. Both files round-trip
-through the v2 validator and produce the expected schedule command offline.
+the plan explicitly requires retaining that evidence. The preset round-trips
+through the v2 validator and produces the expected schedule command offline.
 No serial/device access, upload or start occurred. The feedforward file still
 awaits current ambient confirmation; preparing this next plan does not complete
 or start either physical trial.

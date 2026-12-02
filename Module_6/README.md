@@ -30,7 +30,6 @@ Module_6/
 │   ├── model_baseline/              基础分析图
 │   ├── experiment_analysis/         实测详细图
 │   └── a3/                          报告用图及公式
-├── archive/                         被新P数据替代的旧报告与图
 ├── docs/                            报告、方法、实验记录、整理清单
 └── output/pdf/                      A3_Huang_Zhu.pdf
 ```
@@ -98,4 +97,4 @@ Module 6 的数据整理、实验分析、六组模拟和 A3 报告已按现有�
 
 A3 不再使用 Module 5 P 数据；当前 P 的增益与模拟一致。数据定义、观测时长及模型假设详见报告。基础模型 H=1 是任意归一化，A3 常数以假设电压、电阻推导，二者用途不同。
 
-当前报告在 `output/pdf/A3_Huang_Zhu.pdf`，被替代的旧报告在 [archive/](archive/2026-10-21_pre_new_p/README.md)。GitHub checkpoint 和每位组员的 Moodle 上传单独完成；本说明不声称已提交。
+当前报告在 `output/pdf/A3_Huang_Zhu.pdf`，被替代的旧报告在 [Git 历史版本](https://github.com/zhuyanheng/Phys39-teamR-X/blob/8bb07179036fdd7a2843328ed0b7f8906fb52ff0/Module_6/docs/a3_feedback_model.md)。GitHub checkpoint 和每位组员的 Moodle 上传单独完成；本说明不声称已提交。

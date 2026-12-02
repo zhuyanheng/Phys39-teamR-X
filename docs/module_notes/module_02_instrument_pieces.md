@@ -134,7 +134,7 @@ This table represents the verified logic (Method 2) from the 3A oscilloscope che
 
 *Evidence: Motor video and supplementary oscilloscope image:*
 ![Part 3B Heat M+ and M- Oscilloscope Waveform](../../Module_2/figures/part_3c_heat.png)
-*[Part 3B Motor Direction and PWM Speed Video](../../Module_2/figures/part_3c.mp4)*
+*[Part 3B Motor Direction and PWM Speed Video](../../Module_2/videos/part_3c_motor_direction_and_speed.mp4)*
 
 ---
 

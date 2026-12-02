@@ -1,6 +1,6 @@
 # Module 6 Arduino 程序
 
-[p_only_tec.ino](p_only_tec/p_only_tec.ino) 从 [Module 5 固件](../../Module_5/arduino/p_only_tec/p_only_tec.ino)原样复制，与 [Module 4 固件](../../Module_4/arudino/part_1/part_1.ino)逐字节一致，未修改控制或保护逻辑。
+[p_only_tec.ino](p_only_tec/p_only_tec.ino) 从 [Module 5 固件](../../Module_5/arduino/p_only_tec/p_only_tec.ino)原样复制，与 [Module 4 固件](../../Module_4/arduino/part_1/part_1.ino)逐字节一致，未修改控制或保护逻辑。
 
 虽然历史文件名是 `p_only_tec`，它也适用于 Module 6 的 PI 实验：
 P／PI 计算在 Python 中执行，Arduino 负责测温、接收串口 PWM／方向命令和独立温度关断。

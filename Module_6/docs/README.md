@@ -15,4 +15,4 @@
 
 历史记录描述当时状态；当前结果优先阅读 A3 及 [10月21日实验分析](experiment_analysis_2026-10-21.md)。19日 PI 对照记录仍适用；含旧 Module 5 P 的分析只作历史资料。
 
-10月21日新 P 命名与来源校验：[new_p_data_selection_2026-10-21.json](new_p_data_selection_2026-10-21.json)。[旧报告归档](../archive/2026-10-21_pre_new_p/README.md)不用于当前 A3。
+10月21日新 P 命名与来源校验：[new_p_data_selection_2026-10-21.json](new_p_data_selection_2026-10-21.json)。[旧报告的 Git 历史版本](https://github.com/zhuyanheng/Phys39-teamR-X/blob/8bb07179036fdd7a2843328ed0b7f8906fb52ff0/Module_6/docs/a3_feedback_model.md)不用于当前 A3。

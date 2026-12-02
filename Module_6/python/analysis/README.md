@@ -35,6 +35,6 @@ Outputs are [A3 Markdown](../../docs/a3_feedback_model.md) and [A3 PDF](../../ou
 
 - [Current raw-data selection and rename hashes](../../docs/new_p_data_selection_2026-10-21.json)
 - [Current calculation and PDF checks](../../data/a3/new_p_validation.json)
-- [Superseded report](../../archive/2026-10-21_pre_new_p/README.md)
+- [Superseded report in Git history](https://github.com/zhuyanheng/Phys39-teamR-X/blob/8bb07179036fdd7a2843328ed0b7f8906fb52ff0/Module_6/docs/a3_feedback_model.md)
 
 Simulation source settings and input hashes are in `Module_6/data/a3/provenance.json`. Model-generated CSVs are not physical measurements.

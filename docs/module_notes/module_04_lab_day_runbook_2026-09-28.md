@@ -8,7 +8,7 @@
 
 - [ ] Open this repository and checklist in VS Code together with the [ten-row record](module_04_open_loop_tec.md). Check a box only after observing the step and recording its value or file. Date, operators, instructor: ________.
 - [ ] Confirm the TEC actuator supply is **OFF** and its output disabled; the Arduino may be powered by USB. Do not energize the TEC simply to see whether it responds.
-- [ ] Confirm the intended programs are the [Module 4 Arduino sketch](../../Module_4/arudino/part_1/part_1.ino) and [Module 4 Python GUI](../../Module_4/python/part_5_tec_control_gui.py), not the Module 3 versions. Current source settings are a `60 °C` firmware upper limit (the former 10–45 °C firmware guards were removed), HEAT on `D9`, COOL on `D10`, and `9600` baud. Still observe the course's separate operating range. Actual uploaded version/commit: ________.
+- [ ] Confirm the intended programs are the [Module 4 Arduino sketch](../../Module_4/arduino/part_1/part_1.ino) and [Module 4 Python GUI](../../Module_4/python/part_5_tec_control_gui.py), not the Module 3 versions. Current source settings are a `60 °C` firmware upper limit (the former 10–45 °C firmware guards were removed), HEAT on `D9`, COOL on `D10`, and `9600` baud. Still observe the course's separate operating range. Actual uploaded version/commit: ________.
 
 ## 1. Check wiring with power off; wait for instructor approval
 
@@ -40,11 +40,11 @@ The TEC must **not** connect directly to Arduino D9/D10; those pins drive H-brid
 
 ## 2. Arduino and GUI startup at zero actuator power
 
-- [ ] Open `Module_4/arudino/part_1/part_1.ino` in Arduino IDE; choose **Arduino Uno** and the actual port, Verify, then Upload. Do not revert to the temporary 20/30 °C test version. Close Serial Monitor/Plotter after uploading so the GUI can use the port. Port: ________.
+- [ ] Open `Module_4/arduino/part_1/part_1.ino` in Arduino IDE; choose **Arduino Uno** and the actual port, Verify, then Upload. Do not revert to the temporary 20/30 °C test version. Close Serial Monitor/Plotter after uploading so the GUI can use the port. Port: ________.
 - [x] Check that the GUI's `SERIAL_PORT` matches the actual port (repository setting: `/dev/cu.usbmodem101`); change it only if necessary. From the repository root run `.venv/bin/python Module_4/python/part_5_tec_control_gui.py`. On a different computer, first install `requirements.txt` into the appropriate environment. The GUI sends `PWM 0` at startup and creates a timestamped CSV in `Module_4/data/`. The recorded CSV for this session is `Module_4/data/module_04_tec_20260928_095700_881845.csv`.
 - [x] Earlier-version startup record: temperature and Arduino time updated about every 0.5 s; initial temperature was about `23.80 °C`, `Safety OK`, PWM outputs `0/0`. That CSV reported limits `60/10/45` and **does not prove** that the newer 60 °C-only sketch was uploaded.
 - [ ] For the newer version, verify `Safety=OK`, `Heat PWM=0`, `Cool PWM=0`, and `Limit (C)=60.00` in the GUI/new CSV. Confirm that the new CSV no longer has `low_limit_C` or `operating_high_C` columns. New filename: ________.
-- [ ] Show the instructor the [existing Part 1 safety evidence](../../Module_4/check/part_1_safety_check.md): the 20 °C power-off demonstration, restoration to 60 °C, and the supervised 30 °C demonstration. Repeat a power-off test only if the instructor asks; do not intentionally heat to 60 °C. Firmware-reported `0/0` is not an independent voltage measurement at D9/D10.
+- [ ] Show the instructor the [existing Part 1 safety evidence](../../Module_4/docs/part_1_safety_check.md): the 20 °C power-off demonstration, restoration to 60 °C, and the supervised 30 °C demonstration. Repeat a power-off test only if the instructor asks; do not intentionally heat to 60 °C. Firmware-reported `0/0` is not an independent voltage measurement at D9/D10.
 
 ## 3. After approval, enable power and select the ten Part 2 PWM values
 

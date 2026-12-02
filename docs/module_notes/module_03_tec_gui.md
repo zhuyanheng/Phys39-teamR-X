@@ -65,8 +65,8 @@ The oscilloscope verification must be performed with TEC actuator power off.
 
 Existing oscilloscope evidence:
 
-- [Arduino digital-input oscilloscope video](../../Module_3/figures/part_3_oscilloscope_on_digitals.mp4)
-- [H-bridge M+/M- oscilloscope video](../../Module_3/figures/part_3_oscilloscope_on_M+-.mp4)
+- [Arduino digital-input oscilloscope video](../../Module_3/videos/part_3_oscilloscope_digital_inputs.mp4)
+- [H-bridge M+/M- oscilloscope video](../../Module_3/videos/part_3_oscilloscope_h_bridge_outputs.mp4)
 - [Part 7 heating oscilloscope photograph](../../Module_3/figures/part_7_heating.png)
 - [Part 7 cooling oscilloscope photograph](../../Module_3/figures/part_7_cooling.png)
 

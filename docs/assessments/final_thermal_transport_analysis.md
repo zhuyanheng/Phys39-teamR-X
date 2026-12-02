@@ -6,7 +6,7 @@ PHYS 39A · Team R&X · Ricky Huang and Yanheng (Xavier) Zhu · 2026-11-30
 
 Repository: https://github.com/zhuyanheng/Phys39-teamR-X
 
-Analysis commit: **{{COMMIT}}**
+Analysis commit: [`49e48bd818d1213cdc5d48358d24c9a6da0a31a9`](https://github.com/zhuyanheng/Phys39-teamR-X/tree/49e48bd818d1213cdc5d48358d24c9a6da0a31a9)
 
 # 1. Result in brief
 
@@ -107,7 +107,7 @@ temperature across each cross-section.
 
 # 4. From five temperature records to two slopes
 
-![Figure 3. Five cycles folded into one 200 s period, as shown on slide 4. Each trace is centred on its own mean. The dots mark the peaks.](../../Module_8/figures/ppt/fig04_one_cycle.png)
+![Figure 3. Five cycles folded into one 200 s period, as shown on slide 4. Each trace is centred on its own mean. The dots mark the peaks.](../../Module_8/figures/f1_submission/fig03_folded_cycle.png)
 
 Each channel in each period is fitted with a three-parameter sinusoid at the
 **known** drive frequency, T_i(t) = a_i + B_i cos(ωt + φ_i), where *amplitude*
@@ -117,7 +117,7 @@ that fall 0, 18, 43, 66 and 92 s after T1's peak. In other words the amplitude h
 about every 4.4 cm and each sensor adds about 23 s of lag — both facts are visible
 in the raw record before any fitting.
 
-![Figure 4. The straight-line fits shown on slide 5. The 200 s example is on the left and the 500 s run is on the right. The upper panels show amplitude on a log scale and the lower panels show unwrapped phase.](../../Module_8/figures/f1_submission/fig03_spatial_fit.png)
+![Figure 4. The straight-line fits shown on slide 5. The 200 s example is on the left and the 500 s run is on the right. The upper panels show amplitude on a log scale and the lower panels show unwrapped phase.](../../Module_8/figures/f1_submission/fig04_spatial_fit.png)
 
 The slope of ln B against x is −q, and the slope of the unwrapped phase against x
 is −q′. The plots illustrate the straight-line extraction. The transport table
@@ -173,7 +173,7 @@ document these inputs. The latter records the 166–172 W/(m·K) comparison band
 cites Lienhard and Lienhard's *A Heat Transfer Textbook*, Table A.1. The course
 uses approximately 10 W/(m²·K) as a provisional comparison for this rod in air.
 
-![Figure 5. Thermal diffusivity across five drive frequencies, as shown on slide 8. The green band is the diffusivity implied by the 6061-T6 conductivity reference range of 166–172 W/(m·K).](../../Module_8/figures/f1_submission/fig04_diffusivity.png)
+![Figure 5. Thermal diffusivity across five drive frequencies, as shown on slide 8. The green band is the diffusivity implied by the 6061-T6 conductivity reference range of 166–172 W/(m·K).](../../Module_8/figures/f1_submission/fig05_diffusivity.png)
 
 Three things can be said about the uncertainty, and they should not be added into a
 single number:
@@ -218,9 +218,9 @@ The five-cycle RMS is 0.043 °C at each sensor. During the final cycle, the mode
 runs about 0.06–0.07 °C warmer on average. The comparison evaluates the fit on
 the same measurements used to estimate q and q′.
 
-![Figure 6. Measured and modelled T2 and T3 temperatures for the final complete cycle, as shown on slide 7.](../../Module_8/figures/f1_submission/fig05_final_cycle.png)
+![Figure 6. Measured and modelled T2 and T3 temperatures for the final complete cycle, as shown on slide 7.](../../Module_8/figures/f1_submission/fig06_final_cycle.png)
 
-![Figure 7. T2 and T3 model comparison and residuals over the five-cycle fit window. The final cycle is shaded.](../../Module_8/figures/f1_handbook/fig18_reconstruction.png)
+![Figure 7. T2 and T3 model comparison and residuals over the five-cycle fit window. The final cycle is shaded.](../../Module_8/figures/f1_submission/fig07_reconstruction.png)
 
 **Finite length.** As on slide 7, θ(x) denotes the complex temperature amplitude
 at position x in the following ratios. Their normalization uses measured T1 at
@@ -286,14 +286,15 @@ Varying the airflow would test how the inferred h responds to a change in convec
 
 # 7. Reproduction and AI assistance
 
-Run the following commands from the repository root at the commit cited on the
-first page, using the Python environment documented in `Module_8/docs/README.md`:
+Run these commands from the repository root of the organized checkout, using
+the [Module 8 Python environment](../../Module_8/README.md#setup). The F1 PDFs
+record the frozen analysis commit above.
 
 ```
-python Module_8/python/analysis/five_period_review.py    # q, q', kappa, nu per period
-python Module_8/python/analysis/transport_note.py        # k, h, drift, conditioning
-python Module_8/python/analysis/f1_handbook_figures.py
-python Module_8/python/f1_slide4_figures.py
+.venv/bin/python Module_8/python/analysis/five_period_review.py    # q, q', kappa, nu per period
+.venv/bin/python Module_8/python/analysis/transport_note.py        # k, h, drift, conditioning
+.venv/bin/python Module_8/python/analysis/f1_folded_cycle.py
+.venv/bin/python Module_8/python/analysis/f1_reconstruction.py
 ```
 
 The first two write `Module_8/data/processed/five_period_review/*_analysis.json` and
