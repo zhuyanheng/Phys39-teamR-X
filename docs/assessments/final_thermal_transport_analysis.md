@@ -10,9 +10,9 @@ Analysis commit: **{{COMMIT}}**
 
 # 1. Result in brief
 
-We drove one end of an aluminium rod with a sinusoid of known period, measured the
-temperature at five positions along the rod, and used the decay of the oscillation
-amplitude and the growth of the phase lag to separate two properties of the rod:
+We periodically heated and cooled the lower end of an aluminium rod. We used
+the decrease in temperature amplitude and the increase in phase lag along the rod
+to estimate its conductivity and the heat transfer from its surface to room air.
 
 | quantity | value | how it compares |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ Two further statements matter for how these numbers should be read:
 
 # 2. The experiment: what makes the boundary measurable
 
-![Boundary chain: request → firmware → H-bridge → TEC → rod, and the amplitude that survives each stage at 200 s. The dashed red path is the only channel inside the control loop.](../../Module_8/figures/f1_five/fig01_boundary_chain.png)
+![Figure 1. The apparatus, control loop and fitted amplitudes from the 200 s PI run, as shown on slide 2. A0 closes the feedback loop. The amplitude percentages use A0 as the reference.](../../Module_8/figures/f1_submission/fig01_boundary_and_apparatus.png)
 
 A Peltier module (TEC) heats and cools the base of the rod. Two firmware-generated
 PWM channels drive an H-bridge — D9 for heating, D10 for cooling, never both at
@@ -45,64 +45,69 @@ A1–A5 along the rod at x = 0, 38.5, 89.5, 140.5 and 191.5 mm (the rod is 271.5
 long from T1 to the tip, 12.77 mm in diameter). Before the experiment, the six
 installed probes read within 1 °C of one another. We skipped a separate water-bath
 calibration on the instructor's advice and applied no per-channel correction.
+The Arduino averages 1,000 ADC readings at A0 and 100 at each rod sensor before
+converting the readings to temperature.
 
 The division of labour is the point of the instrument:
 
-- **A0 is inside the loop.** A PI controller compares the measured TEC temperature
+- **A0 is inside the loop.** The Python GUI sends the setpoint. The Arduino's PI
+  controller compares the measured TEC temperature
   with the requested sinusoid and sets the signed PWM, with a heating/cooling
   asymmetry factor of 3.5 applied before the ±96 PWM limit.
 - **T1–T5 are outside the loop.** They are measured and never fed back.
 
-Consequently the boundary condition used by the model is *the T1 we measured*, not
-the setpoint we requested. That matters because the request does not survive the
-interface: with a requested amplitude of 5.0 °C at 200 s, the TEC delivered 4.80 °C
-and T1 saw only 1.69 °C, a factor 0.352, arriving 0.74 rad (23.5 s) late. The
-attenuation and lag include the thermal response of the TEC-to-rod interface.
-Using measured T1 accounts for that response in the model boundary.
+For the 200 s worked example, the setpoint oscillated around 35 °C with a
+5.0 °C amplitude. We used Kp = 50 PWM/°C and Ki = 0.3 PWM/(°C·s). The
+measured A0 amplitude was 4.80 °C, and T1 reached 1.69 °C, about 35 % of A0's
+amplitude. Its peak followed A0 by 0.74 rad, about 24 s. The model uses measured
+T1(t) at x = 0, so the attenuation and lag at the TEC-to-rod interface are already
+included in its boundary condition.
 
 The setpoint phase accumulator and sample timestamps share the Arduino's
 `millis()` clock. This keeps the forcing and temperature records on one time base.
 The separate effect of the sensor scan timing is assessed in §6.
 
-> Cue: the six-channel record, the sensor map and the run description are frozen in
-> `Module_8/data/processed/five_period_review/`; each analysis JSON stores the SHA-256
-> of the raw prefix it used, so the numbers can be regenerated without the hardware.
+The 100–500 s PI records were collected on November 9, 16 and 18, 2026. Each fit
+uses the last five complete cycles. For the November 9 run at 200 s, this means
+cycles 8–12. The run descriptions and data checksums are in
+`Module_8/data/processed/five_period_review/`.
 
 # 3. The model: from energy balance to two observables
 
-![Energy balance on a slice of the rod: stored = conducted in − conducted out − side loss.](../../Module_8/figures/derivation/fig01_slice_balance.png)
+![Figure 2. Energy balance on the same rod segment shown on slide 3. Axial heat enters and leaves at the segment faces. The exposed side loses heat to the air.](../../Module_8/figures/f1_submission/fig02_rod_slice.png)
 
-Consider a slice between x and x + dx, with cross-section A = πd²/4, perimeter
-P = πd, and θ = T − T_room. Fourier's law gives the axial flux, Newton's law of
-cooling gives the side loss, and conservation of energy gives
+Consider a slice between x and x + Δx, with cross-section A = πd²/4, perimeter
+P = πd, and θ = T − T_room. Fourier's law gives the axial heat flow
+Q̇ = −kA ∂θ/∂x. Newton's law gives the side loss hP Δx θ. The power balance
+for the slice is
+
+$$ ρcA Δx ∂θ/∂t = Q̇ₓ − Q̇ₓ₊Δₓ − hP Δx θ  [W] $$
+
+Dividing by Δx and taking the limit gives the energy balance per unit length:
 
 $$ ρ c A ∂θ/∂t = k A ∂²θ/∂x² − h P θ  [W/m] $$
 
-Dividing by ρcA leaves two coefficients — quotients, not new material constants:
+Dividing by ρcA gives the temperature equation:
 
 $$ ∂θ/∂t = κ ∂²θ/∂x² − ν θ, κ = k/(ρc) [m²/s], ν = hP/(ρcA) = 4h/(ρc d) [1/s] $$
 
-In the normalized equation each term has units K/s. Amplitude decay and phase lag
-constrain different combinations of κ and ν. Substituting θ ∝ exp(iωt − sx) with
-s = q + iq′ gives
+The oscillating part of the excess temperature has the semi-infinite form shown
+on slide 5. B₀ is the complex amplitude of the measured T1 first harmonic at x = 0.
+
+$$ θ(x,t) = Re[B₀ exp(−sx) exp(iωt)],   s = q + iq′ $$
+
+The real part of s sets the amplitude decay exp(−qx). Its imaginary part gives the
+phase lag q′x. Substituting the harmonic into the temperature equation gives
 
 $$ iω = κ s² − ν  →  ω = 2κ q q′  and  ν = κ (q² − q′²),  so  m² ≡ ν/κ = q² − q′² $$
 
-The amplitude decays as exp(−qx) and the phase lags as q′x. **q and q′ are the real
-and imaginary parts of the same root**, which is why one set of temperature records
-yields two independent equations.
-
-Two geometric assumptions are checked, and the material parameters are treated as constant. (i) One-dimensional conduction
-across the section requires a small transverse Biot number, Bi⊥ = h(A/P)/k = hd/(4k);
-we obtain 1.9 × 10⁻⁴, about 500 times below the 0.1 threshold, and the identity
-m²(d/4)² = hd/(4k) reproduces the same number from the fitted m. (ii) The axial
-boundary at the far end matters only if the wave still has amplitude there; we
-quantify that in §6 and find 0.35 % at the sensors we use. (iii) k, ρ, c and h are
-treated as constants over the 28–35 °C range of the experiment.
+The fit treats k, ρ, c and h as constant over the rod's working temperature range.
+Section 6 checks the finite-tip effect and the assumption of nearly uniform
+temperature across each cross-section.
 
 # 4. From five temperature records to two slopes
 
-![Five cycles folded into one 200 s period. Each curve is centred on its own mean, so the height above zero is its amplitude; the dots mark each sensor's peak.](../../Module_8/figures/ppt/fig04_one_cycle.png)
+![Figure 3. Five cycles folded into one 200 s period, as shown on slide 4. Each trace is centred on its own mean. The dots mark the peaks.](../../Module_8/figures/ppt/fig04_one_cycle.png)
 
 Each channel in each period is fitted with a three-parameter sinusoid at the
 **known** drive frequency, T_i(t) = a_i + B_i cos(ωt + φ_i), where *amplitude*
@@ -112,10 +117,11 @@ that fall 0, 18, 43, 66 and 92 s after T1's peak. In other words the amplitude h
 about every 4.4 cm and each sensor adds about 23 s of lag — both facts are visible
 in the raw record before any fitting.
 
-![Amplitude on a log scale and unwrapped phase give the slope magnitudes q and q′. The 200 s worked example is on the left and the 500 s run is on the right.](../../Module_8/figures/f1_handbook/fig04_spatial_fit.png)
+![Figure 4. The straight-line fits shown on slide 5. The 200 s example is on the left and the 500 s run is on the right. The upper panels show amplitude on a log scale and the lower panels show unwrapped phase.](../../Module_8/figures/f1_submission/fig03_spatial_fit.png)
 
-Two straight lines complete the measurement. The slope of ln B against x is −q; the
-slope of the unwrapped phase against x is −q′. The phase must be unwrapped first:
+The slope of ln B against x is −q, and the slope of the unwrapped phase against x
+is −q′. The plots illustrate the straight-line extraction. The transport table
+uses the finite-tip fit values shown in the slide 5 callouts. For phase unwrapping,
 the 100 s wrapped phases cross the ±π branch between T1 and T2. The unwrapped
 T1-to-T3 lag is 1.93 rad. Only T1–T3 enter the fit. In the 200 s example the
 single-sinusoid residuals are 0.034–0.043 °C across the rod sensors, and at
@@ -167,7 +173,7 @@ document these inputs. The latter records the 166–172 W/(m·K) comparison band
 cites Lienhard and Lienhard's *A Heat Transfer Textbook*, Table A.1. The course
 uses approximately 10 W/(m²·K) as a provisional comparison for this rod in air.
 
-![κ from five drive frequencies. The green band is the diffusivity implied by the 6061-T6 conductivity band 166–172 W/(m·K).](../../Module_8/figures/f1_handbook/fig08_kappa.png)
+![Figure 5. Thermal diffusivity across five drive frequencies, as shown on slide 8. The green band is the diffusivity implied by the 6061-T6 conductivity reference range of 166–172 W/(m·K).](../../Module_8/figures/f1_submission/fig04_diffusivity.png)
 
 Three things can be said about the uncertainty, and they should not be added into a
 single number:
@@ -203,25 +209,36 @@ Three checks show how well the model describes the 200 s run.
 
 **Time domain.** The finite-tip solution is driven with the measured T1 first
 harmonic and the measured mean of each sensor, then compared sample by sample with
-T2 and T3 over the five-cycle window. The RMS residual is 0.043 °C at each sensor.
-In the last cycle, the model runs about 0.06–0.07 °C warmer on average. The comparison
-tests how well the model describes the same measurements used to fit q and q′.
+T2 and T3 over the five-cycle window. For each sensor, rᵢ is the measured
+temperature minus the model prediction at sample i, and N is the sample count.
 
-![200 s PI run. Measured and reconstructed T2 and T3 temperatures and their residuals over the five fitted cycles. The last cycle is shaded.](../../Module_8/figures/f1_handbook/fig18_reconstruction.png)
+$$ RMS = √[(1/N) ∑ᵢ rᵢ²] $$
 
-**Finite length.** Replacing the insulated-end solution with the semi-infinite one
-changes the predicted complex response by 0 % at T1, 0.063 % at T2 and 0.35 % at T3
+The five-cycle RMS is 0.043 °C at each sensor. During the final cycle, the model
+runs about 0.06–0.07 °C warmer on average. The comparison evaluates the fit on
+the same measurements used to estimate q and q′.
+
+![Figure 6. Measured and modelled T2 and T3 temperatures for the final complete cycle, as shown on slide 7.](../../Module_8/figures/f1_submission/fig05_final_cycle.png)
+
+![Figure 7. T2 and T3 model comparison and residuals over the five-cycle fit window. The final cycle is shaded.](../../Module_8/figures/f1_handbook/fig18_reconstruction.png)
+
+**Finite length.** As on slide 7, θ(x) denotes the complex temperature amplitude
+at position x in the following ratios. Their normalization uses measured T1 at
+x = 0. The distance from T1 to the rod tip is L.
+
+$$ Semi-infinite: θ(x)/θ(0) = exp(−sx) $$
+$$ Insulated tip: θ(x)/θ(0) = cosh[s(L − x)] / cosh(sL) $$
+
+The two complex responses differ by 0 % at T1, 0.063 % at T2 and 0.35 % at T3
 (our tolerance is 5 %). For 200 s, m = √(ν/κ) = 4.27 m⁻¹ and mL = 1.16.
 The complex-response comparison shows that the end correction is small at the
 fitted sensors for this period. The physical end condition was not measured.
 
-**Transverse Biot.** Bi⊥ = hd/(4k) = 1.9 × 10⁻⁴, from both h·d/(4k) and the
-equivalent m²(d/4)². A value three orders of magnitude below 0.1 means the radial
-temperature difference inside a section is negligible compared with the axial one,
-which is what allows a single temperature to represent a section and A, P and k to
-be written as constants. It says nothing about the axial semi-infinite assumption —
-the two approximations are independent, and conflating them is the most common error
-in this method.
+**Transverse Biot.** Bi⊥ = h(d/4)/k = 1.85 × 10⁻⁴, also obtained from
+m²(d/4)². Multiplying it by the 9.9 K peak rod-to-room difference estimates an
+interior-to-surface difference of about 0.0018 °C. This supports a single
+temperature per cross-section for the 1D model. The finite-length comparison
+above addresses the separate effect of the end condition.
 
 | period (s) | mean span (°C), limit 0.10 | amplitude span, limit 5 % | phase span (rad), limit 0.10 | verdict |
 | --- | --- | --- | --- | --- |
@@ -276,9 +293,7 @@ first page, using the Python environment documented in `Module_8/docs/README.md`
 python Module_8/python/analysis/five_period_review.py    # q, q', kappa, nu per period
 python Module_8/python/analysis/transport_note.py        # k, h, drift, conditioning
 python Module_8/python/analysis/f1_handbook_figures.py
-python Module_8/python/f1_five_questions_figures.py
 python Module_8/python/f1_slide4_figures.py
-python Module_8/python/derivation_figures.py
 ```
 
 The first two write `Module_8/data/processed/five_period_review/*_analysis.json` and
@@ -287,7 +302,11 @@ files used for the reported values. Each analysis JSON records the SHA-256 of th
 raw prefix it read. Raw six-channel records are in `Module_8/data/raw/`. The
 independent comparison uses
 `Module_7/data/processed/module_07_rod_20261104_095908_593628_selected_stationary.json`.
-The remaining commands regenerate the report's figures.
+The remaining commands regenerate the folded trace and the five-cycle residual
+figure. The matching presentation graphics are archived in
+`Module_8/figures/f1_submission/`. The apparatus panel and final-cycle chart
+come from the final slide export. The rod segment, fit panels and diffusivity
+plot are the embedded graphics shared with the deck.
 
 **AI assistance.** An AI coding assistant was used to draft analysis scripts, figure
 code, the slide deck and this write-up using recorded experimental data. The

@@ -148,11 +148,12 @@ def convert(md_text: str) -> str:
                     rows.append(cells)
                 i += 1
             head, body = rows[0], rows[1:]
-            out.append("<table><tr>" + "".join("<th>%s</th>" % inline(c) for c in head)
-                       + "</tr>")
+            out.append("<table><thead><tr>"
+                       + "".join("<th scope=\"col\">%s</th>" % inline(c) for c in head)
+                       + "</tr></thead><tbody>")
             for r in body:
                 out.append("<tr>" + "".join("<td>%s</td>" % inline(c) for c in r) + "</tr>")
-            out.append("</table>")
+            out.append("</tbody></table>")
             continue
 
         if line.startswith(">"):
